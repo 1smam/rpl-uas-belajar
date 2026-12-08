@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsitektur, Prinsip Desain &amp; UI · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="arsitektur">
+<article>
+<div class="eyebrow">Bab 3 · Perancangan Arsitektur &amp; Prinsip Desain</div>
+<h1>Perancangan Arsitektur, Atribut Mutu, ADR, Prinsip Desain &amp; UI</h1>
+<p class="lead">Arsitektur sebagai keputusan mahal untuk diubah, 9 karakteristik mutu ISO/IEC 25010:2023, skenario 6 bagian, taktik/gaya/ADR, prinsip modularitas (kohesi, coupling, information hiding, SOLID), serta 3 Golden Rules UI.</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#arsitektur">Arsitektur &amp; Atribut Mutu (ISO/IEC 25010:2023)</a></li>
+<li><a href="#skenario">Skenario 6 Bagian, Taktik, Gaya &amp; ADR</a></li>
+<li><a href="#terstruktur">Perancangan Arsitektur Terstruktur (Transform vs Transaction)</a></li>
+<li><a href="#prinsip">Prinsip Desain: Abstraksi, Kohesi, Coupling, Information Hiding &amp; SOLID</a></li>
+<li><a href="#ui">Perancangan Antarmuka Pengguna (3 Golden Rules UI)</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+<b>Arsitektur</b> adalah sekumpulan <b>keputusan rancangan yang mahal untuk diubah</b> (bukan sekadar diagram). Fungsinya hampir tidak menentukan arsitektur — yang menentukan adalah <b>1–2 atribut mutu dominan</b> yang dirumuskan dalam <b>skenario 6 bagian</b>, dijawab lewat <b>taktik &amp; gaya arsitektur</b>, dan dicatat beserta <i>trade-off</i>-nya di <b>ADR</b>. Pada tingkat modul/kelas, jaga <b>high cohesion</b>, <b>low coupling</b>, <b>information hiding</b>, dan <b>modul dalam</b>.</div>
+
+<h2 id="arsitektur">1. Arsitektur &amp; Atribut Mutu (ISO/IEC 25010:2023)</h2>
+<p>Booch, Rumbaugh &amp; Jacobson membagi keputusan arsitektur menjadi tiga: (1) pengorganisasian unsur struktural &amp; antarmukanya, (2) perilaku unsur dan pola interaksinya, serta (3) prinsip penuntun perkembangannya. Tanpa keputusan sadar, sistem berubah menjadi <b>bola lumpur raksasa (big ball of mud)</b> yang tak dapat diubah tanpa efek domino. Tiga kegunaan arsitektur: <b>mengendalikan kerumitan</b>, <b>sarana komunikasi bersama</b>, dan <b>menjamin mutu</b>.</p>
+
+<p><b>Sembilan karakteristik mutu ISO/IEC 25010:2023</b>: <i>Kesesuaian fungsional</i>, <i>Efisiensi kinerja</i>, <i>Kompatibilitas</i>, <i>Kemampuan interaksi</i>, <i>Keandalan</i> (ketersediaan, toleransi cacat, pemulihan), <i>Keamanan</i>, <i>Kemampuan pemeliharaan</i>, <i>Keluwesan</i> (mencakup skalabilitas), dan <i>Keselamatan (safety)</i>. Bedakan <b>atribut mutu</b> (dirumuskan sebagai skenario terukur) dari <b>batasan (constraint)</b> (biaya, jadwal, platform, bahasa yang mempersempit pilihan).</p>
+
+<h2 id="skenario">2. Skenario 6 Bagian, Taktik, Gaya &amp; ADR</h2>
+<p>Tuntutan kabur (“sistem harus cepat dan andal”) tidak dapat diuji. Rumuskan dengan <b>skenario atribut mutu 6 bagian</b>:</p>
+<table>
+<tr><th>Bagian</th><th>Isi</th><th>Contoh (Pendaftaran DRS Beban Puncak)</th></tr>
+<tr><td><b>1. Sumber</b></td><td>Siapa/apa pemicunya</td><td>Ribuan mahasiswa</td></tr>
+<tr><td><b>2. Stimulus</b></td><td>Kejadian yang datang</td><td>Menekan “Simpan DRS” dalam beberapa menit yang sama</td></tr>
+<tr><td><b>3. Artefak</b></td><td>Bagian sistem yang terkena</td><td>Layanan pencatatan DRS</td></tr>
+<tr><td><b>4. Lingkungan</b></td><td>Keadaan saat itu</td><td>Menit-menit pertama masa pengisian (beban puncak)</td></tr>
+<tr><td><b>5. Respons</b></td><td>Tindakan sistem</td><td>Tiap pengajuan tercatat, tidak hilang, konfirmasi tampil</td></tr>
+<tr><td><b>6. Ukuran respons</b></td><td>Angka yang dapat diuji</td><td>95% konfirmasi ≤ 3 detik; 0 pengajuan hilang</td></tr>
+</table>
+
+<p><b>Urutan bernalar SEI (Kazman dkk.):</b> Atribut mutu → Skenario 6 bagian → Kepedulian (<i>concern</i>) → <b>Taktik</b> (atom keputusan untuk satu kepedulian, mis. <i>enkapsulasi, penundaan pengikatan, caching, timeout, retry, circuit breaker, redundansi</i>) → <b>Pola / Gaya Arsitektur</b> (himpunan taktik bernama) → dinilai dengan <b>Ukuran</b> dan <b>Trade-off</b>. Contoh perhitungan keandalan seri vs paralel: tiga komponen seri <code>0,99 × 0,99 × 0,95 = 0,931</code>; menambah cadangan paralel pada komponen 0,95 menjadi <code>1 − (0,05 × 0,05) = 0,9975</code> sehingga sistem naik ke <code>0,978</code>.</p>
+
+<table>
+<tr><th>Gaya Arsitektur</th><th>Taktik Utama</th><th>Meningkatkan (+)</th><th>Menurunkan / Harga (−)</th></tr>
+<tr><td><b>Berlapis (Layered)</b></td><td>Koherensi semantik, enkapsulasi, pembatasan kebergantungan</td><td>Pemeliharaan, keamanan, ganti teknologi per lapis</td><td>Kinerja (permintaan melewati banyak lapisan)</td></tr>
+<tr><td><b>Klien–Server (N-tier)</b></td><td>Perantara jaringan, replikasi server</td><td>Akses banyak lokasi, penskalaan</td><td>Ketersediaan (titik gagal tunggal), bergantung jaringan</td></tr>
+<tr><td><b>Repositori (Shared Data)</b></td><td>Perantara data bersama, keadaan terpusat</td><td>Konsistensi data, melonggarkan keterikatan rujukan &amp; waktu</td><td>Repositori jadi <i>single point of failure</i> &amp; leher botol</td></tr>
+<tr><td><b>Publish–Subscribe</b></td><td>Perantara (broker), penundaan pengikatan</td><td>Keluwesan (tambah pelanggan tanpa ubah penerbit)</td><td>Latensi, urutan kejadian sukar diramalkan &amp; diuji</td></tr>
+<tr><td><b>MVC</b> (<i>pola lapisan UI!</i>)</td><td>Enkapsulasi, pemisahan tampilan dari model</td><td>Banyak tampilan untuk satu data, UI tipis mudah diuji</td><td>Kerumitan berlebih untuk model sederhana (bukan arsitektur penuh!)</td></tr>
+<tr><td><b>Microservices</b></td><td>Enkapsulasi per layanan, deployment bertahap</td><td>Skalabilitas per layanan, ketangkasan tim besar</td><td>Lompatan jaringan, konsistensi terdistribusi, biaya operasional</td></tr>
+</table>
+
+<p><b>ADR (Architecture Decision Record)</b> mencatat satu keputusan arsitektur secara ringkas dalam 5 bagian: <b>Judul</b>, <b>Status</b> (Diusulkan/Diterima/Digantikan), <b>Konteks</b> (wajib mengutip skenario atribut mutu &amp; kendala tim), <b>Keputusan</b> (gaya/pola + taktik), dan <b>Konsekuensi</b> (wajib memuat keuntungan <code>+</code> <b>sekaligus</b> harga/risiko <code>−</code>!). Pilih jawaban paling sederhana yang mencukupi (mis. monolit berlapis untuk tim kecil, jangan ikut-ikutan <i>microservices</i> tanpa tuntutan).</p>
+
+<h2 id="terstruktur">3. Perancangan Arsitektur Terstruktur (Transform vs Transaction)</h2>
+<p>Pada metode terstruktur (UAS 2008/2009 &amp; 2009/2010), arsitektur (<i>Structure Chart</i>) dipetakan dari DFD dengan mengidentifikasi dua jenis aliran:</p>
+<ul>
+<li><b>Transform Flow</b>: aliran data mengalir linier dari masukan (<i>afferent</i>) → pusat transformasi (<i>transform center</i>) → keluaran (<i>efferent</i>). Dipetakan dengan <i>transform mapping</i> menjadi modul pengendali utama yang memanggil cabang input, proses, dan output.</li>
+<li><b>Transaction Flow</b>: satu item data (<i>transaksi</i>) tiba di <i>transaction center</i> lalu memicu pemilihan <b>salah satu dari banyak jalur aksi</b> (mis. menu pemilihan fitur). Dipetakan dengan <i>transaction mapping</i> (modul dispatcher → cabang tiap jenis transaksi).</li>
+</ul>
+
+<h2 id="prinsip">4. Prinsip Desain: Abstraksi, Kohesi, Coupling, Information Hiding &amp; SOLID</h2>
+<ul>
+<li><b>Abstraksi &amp; Refinement</b>: menyembunyikan rincian rendah agar fokus pada esensi — terbagi menjadi <b>abstraksi data</b> (struktur tipe + operasi) dan <b>abstraksi prosedur</b> (urutan langkah yang dihaluskan bertahap / <i>stepwise refinement</i>).</li>
+<li><b>Kohesi (Cohesion)</b>: seberapa erat isi satu modul melayani satu tujuan. <b>Uji cepat</b>: tulis tanggung jawabnya dalam satu kalimat tanpa kata “dan”. Urutan dari terburuk ke terbaik: <i>Coincidental → Logical → Temporal → Procedural → Communicational → Sequential → Functional</i> (terbaik: satu tugas utuh).</li>
+<li><b>Keterikatan (Coupling)</b>: derajat kebergantungan antarmodul. Usahakan <b>low coupling</b> (<i>data coupling</i>: hanya kirim parameter data seperlunya; hindari <i>common/content coupling</i>). Periksa <b>fan-out</b> (modul yang dipakai — jangan tinggi) dan <b>fan-in</b> (pemakai modul — tinggi hanya baik bila antarmuka sangat stabil).</li>
+<li><b>Information Hiding (Parnas, 1972)</b>: tiap modul menyembunyikan keputusan rancangan yang paling mungkin berubah di balik antarmuka stabil. Bedakan dari <b>enkapsulasi</b>: enkapsulasi melindungi data objek agar tidak diubah langsung, sedangkan <i>information hiding</i> menjaga bentuk antarmuka menyatakan <i>apa</i> tanpa membocorkan <i>bagaimana</i> (<code>kirim(penerima, pesan)</code> bukan <code>kirimSurel(...)</code>).</li>
+<li><b>Modul Dalam vs Dangkal</b>: pilih <i>modul dalam</i> (antarmuka sempit, isi kaya); hindari memecah berlebihan menjadi banyak <i>modul dangkal</i> karena biaya integrasi melonjak (kurva modularitas Pressman).</li>
+<li><b>SOLID sebagai daftar gejala</b>: <b>S</b>RP (satu alasan berubah), <b>O</b>CP (diperluas tanpa ubah kode lama), <b>L</b>SP (subkelas menggantikan induk dengan aman), <b>I</b>SP (antarmuka kecil sesuai pemakai), <b>D</b>IP (bergantung pada abstraksi, bukan pustaka konkret).</li>
+<li><b>Design Pattern</b> (UAS 2010/2011): solusi rancangan bernama yang terbukti dapat dipakai ulang untuk masalah rekayasa berulang pada tingkat kelas (mis. GoF <i>Strategy</i>, <i>Observer</i>, <i>Factory</i>, <i>Singleton</i>).</li>
+</ul>
+
+<div class="tool" data-tool="designcheck"></div>
+
+<h2 id="ui">5. Perancangan Antarmuka Pengguna (3 Golden Rules UI)</h2>
+<p>Antarmuka pengguna (UI) adalah “wajah” perangkat lunak tempat pengguna berkomunikasi dengan sistem; UI yang buruk menggagalkan fungsi sebaik apa pun. Theo Mandel / Pressman menetapkan <b>3 Golden Rules</b> (UAS 2008/2009):</p>
+<ol>
+<li><b>Place the user in control</b> — jangan paksa aksi tak perlu, sediakan <i>undo</i>/batal, izinkan interaksi fleksibel (keyboard/mouse), sembunyikan detail teknis internal.</li>
+<li><b>Reduce the user’s memory load</b> — kurangi tuntutan hafalan (pengenalan &gt; ingatan), sediakan nilai <i>default</i> bermakna, pintasan intuitif, metafora dunia nyata, dan pengungkapan progresif.</li>
+<li><b>Make the interface consistent</b> — tampilan, istilah, letak navigasi, dan perilaku aksi konsisten di seluruh layar serta lintas versi.</li>
+</ol>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li><b>Benar/Salah UAS 2011/2012</b>: #2 Kohesi tinggi → independen (<b>BENAR</b>); #4 Coupling tinggi → independen (<b>SALAH</b>); #7 Abstraksi memudahkan penghalusan (<b>BENAR</b>); #9 Modul makin banyak makin mudah integrasi (<b>SALAH</b>); #10 Architectural design tunjukkan hubungan antarkomponen (<b>BENAR</b>).</li>
+<li><b>Kunci jawaban ADR &amp; Desain IF2150</b>: setiap usulan perbaikan arsitektur/desain <b>wajib</b> menyebut apa yang diperoleh (+) <b>dan</b> harga/trade-off yang dibayar (−).</li>
+</ul></div>
+
+<h2 id="soal">6. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Tujuan &amp; Hasil Architectural Design (UAS 2007/2008)</summary>
+<p><b>Pembahasan:</b> <b>Tujuan</b>: merancang struktur tingkat tinggi perangkat lunak untuk memenuhi kebutuhan fungsional sekaligus atribut mutu dominan (kinerja, keamanan, pemeliharaan), mengendalikan kerumitan, dan menjadi acuan komunikasi tim. <b>Hasil</b>: representasi struktur komponen/subsistem utama, pola interaksi &amp; antarmukanya, pemilihan gaya arsitektur, alokasi kebutuhan ke komponen, serta catatan keputusan (ADR).</p></details>
+
+<details><summary>Soal 2 · Peran Information Hiding, Coupling &amp; Cohesion dalam Modularitas (UAS 2007/2008)</summary>
+<p><b>Pembahasan:</b> <b>Information hiding</b> mengurung detail implementasi/keputusan yang rawan berubah di dalam modul sehingga hanya antarmuka stabil yang tampak dari luar. <b>High cohesion</b> memastikan setiap modul fokus pada satu tugas utuh, sedangkan <b>low coupling</b> meminimalkan kebergantungan antarmodul. Ketiganya menjamin <i>functional independence</i>: modul mudah dipahami, diuji terpisah, dipakai ulang, dan diubah tanpa efek merambat.</p></details>
+
+<details><summary>Soal 3 · Abstraksi Data &amp; Abstraksi Prosedur Salon (UAS 2011/2012 Soal 11)</summary>
+<p><b>Pembahasan:</b>
+<br><b>(a) Abstraksi data <code>PELANGGAN</code>:</b> nama tipe <code>Pelanggan</code> = {<code>idPelanggan: String</code>, <code>nama: String</code>, <code>noHP: String</code>, <code>poinMember: int</code>} dengan operasi <code>daftar()</code>, <code>tambahPoin(p)</code>, <code>getRiwayatLayanan()</code>.
+<br><b>(b) Abstraksi prosedur <code>Pencatatan Layanan</code> (1× refinement):</b>
+<br>• Tingkat 0: <code>CatatLayanan(idPelanggan, daftarLayanan)</code>.
+<br>• Tingkat 1 (refinement): (1) <code>VerifikasiPelanggan(idPelanggan)</code> → jika baru, daftarkan; (2) <code>PilihLayananDanTerapis(daftarLayanan)</code>; (3) <code>HitungTotalBiaya(daftarLayanan, diskonMember)</code>; (4) <code>SimpanTransaksi()</code> &amp; <code>CetakStruk()</code>.</p></details>
+
+<details><summary>Soal 4 · Memperbaiki Skenario Mutu &amp; Menulis ADR Singkat (Slide IF2150)</summary>
+<p><b>Soal:</b> Perbaiki tuntutan <i>“Saat pengumuman seleksi diakses banyak orang, web tidak boleh crash”</i> lalu sebutkan pola dan harganya.</p>
+<p><b>Pembahasan:</b> <b>Skenario 6 bagian:</b> Sumber = 100.000 peserta; Stimulus = membuka halaman hasil dalam 10 menit pertama; Artefak = layanan web pengumuman; Lingkungan = jam rilis hasil (beban puncak); Respons = halaman hasil tampil utuh tanpa galat 5xx; Ukuran = 99% respons ≤ 3 detik, ketersediaan ≥ 99,9%. <b>Keputusan:</b> <i>caching</i> konten statis + penyeimbang beban (<i>load balancer</i>) dengan replikasi server. <b>Harga (−):</b> biaya infrastruktur bertambah, penyeimbang beban menjadi komponen kritis baru yang harus dipantau, dan konfigurasi cache perlu dijaga agar data tidak basi.</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script><script src="../assets/tools.js"></script>
+</body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemodelan Analisis · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="analisis">
+<article>
+<div class="eyebrow">Bab 2 · Pemodelan Analisis</div>
+<h1>Pemodelan Analisis: Use Case, Skenario, BCE (OOSE) &amp; Terstruktur (DFD/ERD)</h1>
+<p class="lead">Dua paradigma utama analisis yang wajib dikuasai untuk UAS RPL: pendekatan Berorientasi Objek (Use Case, Skenario, OOSE BCE, Stereotipe &amp; Gaya Kendali) dan pendekatan Terstruktur (Diagram Konteks, DFD, Kamus Data, ERD).</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#usecase">Use Case Diagram &amp; Skenario (Normal, Alternatif, Eksepsi)</a></li>
+<li><a href="#oose">Metode OOSE Jacobson &amp; Klasifikasi BCE / 6 Stereotipe</a></li>
+<li><a href="#kendali">Relasi Kelas Analisis, Gaya Kendali &amp; 4 Lapisan</a></li>
+<li><a href="#terstruktur">Analisis Terstruktur: Konteks, DFD, Kamus Data &amp; ERD</a></li>
+<li><a href="#banding">Terstruktur vs Berorientasi Objek (OO)</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+<b>Analisis berorientasi objek (OOSE)</b> bersifat <i>use-case driven</i>: mulai dari <b>Use Case</b> (peta tujuan aktor) → <b>Skenario</b> (jalur normal, alternatif, eksepsi) → objek analisis <b>Boundary–Control–Entity (BCE)</b> atau 6 stereotipe Wirfs-Brock. Sebaliknya, <b>analisis terstruktur</b> memisahkan aliran proses (<b>DFD</b>) dan struktur data (<b>ERD + Kamus Data</b>). Di UAS, perhatikan betul paradigma mana yang diminta soal!</div>
+
+<h2 id="usecase">1. Use Case Diagram &amp; Skenario</h2>
+<p><b>Use Case</b> menangkap layanan bernilai yang diberikan sistem kepada <b>aktor</b> (manusia atau sistem eksternal yang berperan di luar batas sistem). Penamaannya berupa frasa kata kerja aktif setingkat tujuan kerja (<i>user goal</i>), bukan sekadar tombol atau langkah CRUD terpecah. Relasi antar use case:</p>
+<ul>
+<li><code>&lt;&lt;include&gt;&gt;</code> — use case dasar <b>selalu wajib</b> memanggil use case inklusi (panah putus-putus dari <b>dasar → inklusi</b>). Contoh: <i>Tarik Tunai</i> <code>&lt;&lt;include&gt;&gt;</code> <i>Cetak Slip</i>.</li>
+<li><code>&lt;&lt;extend&gt;&gt;</code> — perilaku tambahan/opsional yang hanya berjalan pada kondisi tertentu (panah putus-putus dari <b>ekstensi → dasar</b>). Contoh: <i>Daftar ke SIPUSAT</i> <code>&lt;&lt;extend&gt;&gt;</code> <i>Daftar Layanan Bengkel</i>.</li>
+<li><b>Generalisasi aktor/use case</b> (panah segitiga kosong) — mewariskan peran umum ke peran khusus (mis. <i>Pelanggan</i> mewarisi hak <i>Calon Pelanggan</i>).</li>
+</ul>
+
+<h3>Anatomi Skenario &amp; Jenis Jalur</h3>
+<p>Satu use case hanya menyatakan <i>apa yang ada</i>; <b>skenario</b> adalah satu penelusuran konkret yang berisi <b>pemicu, pra-kondisi, langkah aksi aktor–reaksi sistem, dan pasca-kondisi</b> (tanpa pasca-kondisi, skenario tak dapat diuji). Format penulisan bisa naratif bernomor, dua kolom (Aksi Aktor | Reaksi Sistem), atau tiga kolom bila melibatkan aktor sekunder.</p>
+<table>
+<tr><th>Jenis Jalur</th><th>Kriteria Penentu</th><th>Contoh (UC Mengajukan FRS)</th></tr>
+<tr><td><b>Jalur Normal</b> (<i>basic flow / happy path</i>)</td><td>Semua berjalan sesuai harapan, tujuan tercapai (tepat 1 per UC)</td><td>Mahasiswa mengetik kode kuliah, sistem tampilkan SKS, simpan → FRS tersimpan</td></tr>
+<tr><td><b>Jalur Alternatif</b> (<i>alternative flow</i>)</td><td>Cara sah lain, <b>tujuan aktor tetap tercapai</b></td><td>Mahasiswa memilih matakuliah lewat checkbox daftar SIKAD → FRS tetap tersimpan</td></tr>
+<tr><td><b>Jalur Eksepsi</b> (<i>exception flow</i>)</td><td><b>Tujuan tidak tercapai</b>; sistem menolak secara terdefinisi &amp; menjaga keutuhan data</td><td>Kode kuliah tidak dikenal (kegagalan masukan) atau SIKAD timeout 5 dtk (kegagalan eksternal)</td></tr>
+</table>
+<p>Dalam <b>Use-Case 2.0</b>, satu atau beberapa skenario dipotong secara vertikal (antarmuka sampai penyimpanan) menjadi <b>irisan (slice)</b> untuk masuk ke <i>Product Backlog</i> tiap sprint.</p>
+
+<h2 id="oose">2. Metode OOSE Jacobson &amp; Klasifikasi BCE / 6 Stereotipe</h2>
+<p>Metode <b>OOSE (Object-Oriented Software Engineering)</b> dari Ivar Jacobson bersifat <b>use-case driven</b>: model use case menggerakkan kelima model di sepanjang tahap pembangunan (UAS 2006/2007):</p>
+<ol>
+<li><b>Requirements Model</b> — use case diagram, deskripsi/skenario, objek domain, deskripsi antarmuka.</li>
+<li><b>Analysis Model</b> — memecah kebutuhan menjadi tiga jenis objek <b>BCE</b> agar tahan perubahan.</li>
+<li><b>Design Model</b> — memetakan objek analisis ke blok/kelas implementasi konkret + interaction diagram.</li>
+<li><b>Implementation Model</b> — kode sumber kelas-kelas rancangan.</li>
+<li><b>Test Model</b> — rencana &amp; kasus uji (unit, integrasi, sistem) yang diturunkan dari use case.</li>
+</ol>
+
+<table>
+<tr><th>Tipe OOSE (BCE)</th><th>Padanan 6 Stereotipe Wirfs-Brock</th><th>Lapisan (4-Layer)</th><th>Peran &amp; Contoh</th></tr>
+<tr><td><b>Boundary</b> (Interface)</td><td><i>User Interfacer</i>, <i>External Interfacer</i></td><td>Presentation / Technical Services</td><td>Jembatan sistem dengan aktor atau sistem luar. Contoh: <code>FormEntriFRS</code>, <code>LayarSirkulasi</code>, <code>GerbangEmail</code></td></tr>
+<tr><td><b>Control</b></td><td><i>Controller</i>, <i>Coordinator</i></td><td>Application Services</td><td>Mengatur urutan skenario &amp; koordinasi antarobjek. Contoh: <code>PendaftaranController</code>, <code>CariKomikMgr</code>, <code>LayananSirkulasi</code></td></tr>
+<tr><td><b>Entity</b></td><td><i>Information Holder</i>, <i>Structurer</i> (+ <i>Service Provider</i>)</td><td>Domain Services (+ <i>Internal Interfacer</i> di Data)</td><td>Menyimpan data jangka panjang &amp; logika domain. Contoh: <code>Mahasiswa</code>, <code>FRS</code>, <code>Katalog</code>, <code>Peminjaman</code>, <code>PenghitungDenda</code></td></tr>
+</table>
+
+<h2 id="kendali">3. Relasi Kelas Analisis, Gaya Kendali &amp; 4 Lapisan</h2>
+<p>Dari kartu <b>CRC (Class–Responsibility–Collaborator)</b>, tiap kolaborator menjadi garis relasi di Diagram Kelas — jangan pasang relasi lebih kuat dari maksudnya:</p>
+<ul>
+<li><b>Multiplicity</b> menyandikan aturan domain langsung di ujung garis (mis. batas 10 pinjaman → <code>0..10</code>, bukan <code>*</code>).</li>
+<li><b>Komposisi</b> (belah ketupat penuh <code>◆</code>): bagian mati bersama keseluruhan (<code>Peminjaman 1 ◆— 0..1 Denda</code>).</li>
+<li><b>Agregasi</b> (belah ketupat kosong <code>◇</code>): pengelompokan longgar, bagian tetap hidup sendiri (<code>Katalog ◇— Buku</code>).</li>
+<li><b>Generalisasi</b> (segitiga kosong <code>△</code>): superkelas di atas, subkelas di bawah — tempat <b>polimorfisme / late binding</b> bekerja.</li>
+<li><b>Dependensi</b> (panah putus-putus): pemakaian sementara tanpa disimpan sebagai atribut tetap.</li>
+</ul>
+<p><b>Tiga gaya kendali</b>: (1) <b>Terpusat</b> (satu controller membaca data lalu memutuskan semua lewat <code>if/else</code> → rawan <i>model domain anemik</i>), (2) <b>Didelegasikan</b> (keputusan diserahkan ke pemilik informasi; manfaatkan <i>late binding</i> — pilihan awal terbaik), dan (3) <b>Tersebar</b> (kendali terpecah tipis tanpa pusat → hindari).</p>
+
+<div class="tool" data-tool="designcheck"></div>
+
+<h2 id="terstruktur">4. Analisis Terstruktur: Konteks, DFD, Kamus Data &amp; ERD</h2>
+<p>Jika soal UAS meminta metode <b>terstruktur</b> (mis. UAS 2007/2008 FRS, 2011/2012 SITURIS, 2012/2013 KOMIKU), gunakan tiga alat analisis klasik:</p>
+<pre><code>  [Mahasiswa] ──(usulan MK)──► ( 0. Sistem Pendaftaran Ulang ) ◄──(daftar MK, transkrip)── [SIKAD]
+  [Dosen Wali] ◄──(daftar usulan)──┘          │
+  [Petugas Dirdik] ◄──(data KSM sah)──────────┘</code></pre>
+<ul>
+<li><b>Diagram Konteks (DFD Level 0)</b>: tepat <b>1 proses</b> mewakili seluruh sistem, semua aktor/sistem luar digambar sebagai <b>External Entity</b> (kotak), panah berlabel <b>aliran data</b> (kata benda). <b>Tanpa data store</b> dan tidak boleh ada panah langsung antar external entity.</li>
+<li><b>DFD Level 1</b>: memecah proses 0 menjadi fungsi-fungsi utama bernomor (<code>1.0</code>, <code>2.0</code>, dst.) dan menambahkan <b>Data Store</b> (mis. <code>D1: Data FRS</code>). Wajib memenuhi aturan <b>balancing</b> (semua aliran masuk/keluar Level 0 harus konsisten di Level 1) dan tidak boleh ada <i>black hole</i> (hanya masuk) atau <i>miracle</i> (hanya keluar).</li>
+<li><b>Kamus Data (Data Dictionary)</b>: merinci struktur aliran data dan data store dengan notasi baku: <code>=</code> (terdiri atas), <code>+</code> (dan), <code>[a|b]</code> (pilihan), <code>{x}</code> (pengulangan), <code>(x)</code> (opsional), <code>*komentar*</code>.</li>
+<li><b>ERD (Entity Relationship Diagram)</b>: memodelkan basis data lojik — entitas diturunkan dari <i>data store</i> DFD dan struktur aliran data di Kamus Data, dilengkapi atribut kunci (PK/FK) dan kardinalitas relasi (<code>1:1</code>, <code>1:N</code>, <code>M:N</code>).</li>
+</ul>
+
+<h2 id="banding">5. Terstruktur vs Berorientasi Objek (OO)</h2>
+<table>
+<tr><th>Dimensi</th><th>Metode Terstruktur (SSAD)</th><th>Metode Berorientasi Objek (OOAD/OOSE)</th></tr>
+<tr><td><b>Unit dasar</b></td><td>Fungsi/proses (DFD) terpisah dari data (ERD)</td><td><b>Objek/kelas</b> yang menyatukan data (atribut) dan perilaku (operasi)</td></tr>
+<tr><td><b>Pemetaan Analisis → Desain</b></td><td>Transformasi DFD → Structure Chart (<i>Transform/Transaction mapping</i>) + ERD → Tabel</td><td>Kesinambungan model mulus: kelas analisis diperhalus menjadi kelas desain &amp; kode</td></tr>
+<tr><td><b>Keunggulan</b></td><td>Jelas untuk sistem berbasis pemrosesan data/batch sederhana</td><td>Enkapsulasi, pewarisan, polimorfisme → mudah dipakai ulang &amp; dipelihara</td></tr>
+<tr><td><b>Kelemahan</b></td><td>Perubahan struktur data merambat ke banyak fungsi</td><td>Kurva belajar pemodelan abstraksi lebih tinggi; rawan <i>over-engineering</i></td></tr>
+</table>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li><b>UAS 2007/2008</b>: <i>“Uraikan kesalahan pada diagram use case”</i> — cek kesalahan khas: use case bukan tujuan kerja (mis. “Login”/“Klik tombol” sebagai UC berdiri sendiri), arah panah <code>&lt;&lt;include&gt;&gt;</code>/<code>&lt;&lt;extend&gt;&gt;</code> terbalik, aktor di dalam kotak sistem, dekomposisi fungsional di dalam diagram use case, atau asosiasi langsung antar dua aktor.</li>
+<li><b>UAS 2009/2010</b>: <i>“Apa itu realisasi use case dan tahapannya?”</i> → menjabarkan use case menjadi kolaborasi objek yang melaksanakannya: (1) pahami skenario, (2) identifikasi kelas analisis BCE, (3) petakan langkah skenario ke pesan di Sequence/Collaboration Diagram, (4) perbarui atribut &amp; operasi pada Class Diagram.</li>
+</ul></div>
+
+<h2 id="soal">6. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Diagram Konteks, DFD Lv 1 &amp; Kamus Data FRS Online (UAS 2007/2008)</summary>
+<p><b>Deskripsi:</b> Mahasiswa mengajukan usulan MK, Dosen Wali menyetujui/menolak (bila ditolak mahasiswa merevisi), Petugas Dirdik memproses validasi &amp; cetak KSM. Terhubung ke SIKAD untuk daftar MK dibuka &amp; transkrip.</p>
+<p><b>Pembahasan:</b>
+<br>• <b>External Entity (4):</b> Mahasiswa, Dosen Wali, Petugas Dirdik, SIKAD.
+<br>• <b>DFD Level 1 (4 proses):</b> <code>1.0 Pengajuan &amp; Revisi Usulan MK</code> (baca daftar MK dari SIKAD, tulis <code>D1: Usulan FRS</code>), <code>2.0 Persetujuan Usulan</code> (baca <code>D1</code> &amp; transkrip dari SIKAD, terima keputusan Dosen Wali, update status di <code>D1</code>), <code>3.0 Validasi &amp; Cetak KSM</code> (baca <code>D1</code> yang disetujui, hasilkan KSM untuk Petugas Dirdik &amp; Mahasiswa).
+<br>• <b>Contoh Kamus Data:</b> <code>usulan_mk = nim + semester + {kode_mk} + status_persetujuan</code>; <code>status_persetujuan = [diajukan | disetujui | ditolak]</code>.</p></details>
+
+<details><summary>Soal 2 · Perbedaan Interface, Entity, dan Control Object OOSE (UAS 2007/2008)</summary>
+<p><b>Pembahasan:</b> <b>Interface (Boundary)</b> mengisolasi interaksi dengan lingkungan/aktor (tampilan layar, formulir, gateway eksternal) sehingga perubahan UI tidak mengganggu logika bisnis. <b>Entity</b> memodelkan informasi inti domain yang persisten beserta perilaku bawaannya (mis. <code>Barang</code>, <code>Pesanan</code>). <b>Control</b> menampung alur kendali spesifik satu use case yang tidak wajar ditaruh di satu entity saja (mis. <code>PembelianController</code>).</p></details>
+
+<details><summary>Soal 3 · Keterkaitan 5 Model Analisis &amp; 4 Model Perancangan (UAS 2010/2011)</summary>
+<p><b>Pembahasan:</b> Menurut Pressman, 5 model analisis (<i>Scenario-based</i>, <i>Class-based</i>, <i>Flow-oriented</i>, <i>Data</i>, <i>Behavioral</i>) memetakan ke 4 model perancangan: (1) <b>Data/Class Design</b> diturunkan dari model kelas &amp; data, (2) <b>Architectural Design</b> diturunkan dari interaksi model kelas, aliran, dan skenario, (3) <b>Interface Design</b> diturunkan dari model skenario, aliran, dan kelakuan (use case &amp; state), dan (4) <b>Component-level Design</b> diturunkan dari rincian kelas, aliran, dan kelakuan (statechart/activity).</p></details>
+
+<details><summary>Soal 4 · Diagram Konteks &amp; DFD Level 1 SITURIS (UAS 2011/2012 Soal 13)</summary>
+<p><b>Pembahasan:</b> <b>External Entity (4):</b> Turis, Admin, SIHOTEL, SIRENTAL. <b>Proses DFD Level 1:</b> <code>1.0 Kelola Informasi Pariwisata</code> (Admin ↔ <code>D1: Info Wisata/Hotel/Transport/RS</code>), <code>2.0 Pencarian &amp; Lihat Informasi</code> (Turis ← <code>D1</code>), <code>3.0 Pemesanan Hotel</code> (Turis ↔ proses ↔ SIHOTEL, catat <code>D2: Transaksi</code>), <code>4.0 Penyewaan Mobil</code> (Turis ↔ proses ↔ SIRENTAL, catat <code>D2</code>).</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script><script src="../assets/tools.js"></script>
+</body></html>

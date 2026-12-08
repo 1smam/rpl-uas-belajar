@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPL UAS Belajar</title>
+<meta name="description" content="Ringkasan interaktif materi UAS Rekayasa Perangkat Lunak (IF2150): SKPL, Use Case, BCE, Arsitektur, ADR, UML, Pengujian, SCM/Git, SPLE, dan Bedah Studi Kasus Bundel Soal 2006–2026.">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-root="" data-page="home">
+<article>
+<div class="eyebrow">Rekayasa Perangkat Lunak · IF2150 · Persiapan UAS</div>
+<h1>Belajar UAS RPL, tuntas teori &amp; studi kasus</h1>
+<p class="lead">Ringkasan 7 bab dalam bahasa Indonesia yang memadukan slide kuliah IF2150 (SKPL, BCE, Arsitektur/ADR, Sekuens, Komponen/Deployment) dengan seluruh pola soal dan studi kasus Bundel Soal UAS (2006–2026).</p>
+
+<div class="cards" id="cards"></div>
+
+<h2>Cara memakai</h2>
+<ol>
+<li>Baca tiap bab, perhatikan kotak <b>“Inti satu menit”</b> dan <b>“Sering keluar UAS”</b> untuk menangkap istilah wajib dosen (SKPL, EARS, skenario 6 bagian, ADR, bola-soket, ranah masalah vs solusi, keterlacakan).</li>
+<li>Coba 5 alat bantu interaktif di <a href="lab.html">Lab simulator</a>: hitung Cyclomatic Complexity, buat tabel BVA, simulasikan Git, cek mutu desain &amp; BCE, lalu buka blueprint studi kasus.</li>
+<li>Kerjakan <b>Latihan + pembahasan</b> (berbasis soal asli Bundel UAS) di bagian bawah setiap bab — tutup jawabannya, gambar di kertas dulu, baru cocokkan.</li>
+<li>Uji pemahaman lewat 60 soal di <a href="latihan.html">Latihan &amp; Kuis</a> (termasuk 10 item Benar/Salah UAS 2011/2012 dan soal UAS 2025/2026). Progres tersimpan otomatis di browser.</li>
+</ol>
+
+<h2>Strategi H-minus UAS RPL</h2>
+<div class="box exam"><span class="t">Prioritas Nilai Tertinggi</span>
+<ol>
+<li><b>Studi Kasus UML (bobot 40–60% nilai UAS!)</b>: kuasai alur cepat dari narasi → <b>Use Case Diagram</b> → <b>Skenario Normal &amp; Alternatif/Eksepsi</b> → <b>Class Diagram</b> (dengan BCE + atribut/operasi <code>+</code>/<code>-</code>/<code>#</code> + tipe) → <b>Sequence / Collaboration Diagram</b> → <b>Tabel Kasus Uji Black-Box</b>. Latih di <a href="materi/07-studi-kasus-bundel-uas.html">Bab 7</a>.</li>
+<li><b>Topik Terkini (UAS 2025/2026 &amp; Slide IF2150)</b>: 4 aktivitas <b>SCM</b>, 5 istilah <b>Git</b> (<code>clone, pull, merge, commit, push</code>), perbedaan pengujian <b>Domain vs Application Engineering (SPLE)</b>, <b>SKPL &amp; keterlacakan</b>, <b>Atribut Mutu + Skenario 6 Bagian + ADR</b>, serta <b>Diagram Komponen (bola-soket) &amp; Deployment</b>.</li>
+<li><b>Konsep Klasik Langganan Esai &amp; Benar/Salah</b>: Verifikasi vs Validasi, Black-Box vs White-Box, Kohesi vs Coupling &amp; Information Hiding, Terstruktur (DFD/ERD) vs OO (OOSE BCE), 3 Golden Rules UI, Brooks’ Law, Web Engineering (4 model), dan CBSE.</li>
+</ol></div>
+<p><b>Aturan emas saat mengerjakan studi kasus di lembar ujian:</b> jaga <b>konsistensi lintas diagram</b>! Setiap lifeline pada Sequence Diagram harus ada sebagai kelas/aktor pada Class/Use Case Diagram, setiap panah pesan harus cocok dengan method di Class Diagram, dan tuliskan asumsi wajar bila narasi tidak eksplisit.</p>
+
+<h2>Unduh slide (PPT)</h2>
+<p>Satu deck ringkas per bab (8–10 slide 16:9): peta konsep, tabel perbandingan, notasi UML, dan contoh pembahasan soal UAS.</p>
+<ul>
+<li><a href="ppt/01-dasar-proses-kebutuhan.pptx" download>1. Dasar RPL, SDLC, Model Proses &amp; SKPL</a></li>
+<li><a href="ppt/02-pemodelan-analisis.pptx" download>2. Pemodelan Analisis: Use Case, Skenario, BCE &amp; DFD/ERD</a></li>
+<li><a href="ppt/03-arsitektur-prinsip-desain.pptx" download>3. Perancangan Arsitektur, Atribut Mutu, ADR, Prinsip Desain &amp; UI</a></li>
+<li><a href="ppt/04-diagram-interaksi-detail.pptx" download>4. Diagram Sekuens, Kolaborasi, Kelas Detail, Komponen &amp; Deployment</a></li>
+<li><a href="ppt/05-pengujian-sqa-sple.pptx" download>5. Pengujian Perangkat Lunak (V&amp;V, Black/White-Box), SQA &amp; SPLE</a></li>
+<li><a href="ppt/06-scm-git-manajemen-web.pptx" download>6. SCM, Git Workflow, Manajemen Proyek, Web Engineering &amp; CBSE</a></li>
+<li><a href="ppt/07-studi-kasus-bundel-uas.pptx" download>7. Bedah Tuntas Studi Kasus Bundel Soal UAS (2006–2026)</a></li>
+</ul>
+
+<h2>Tentang konten</h2>
+<p>Ringkasan disusun ulang dari slide perkuliahan IF2150 Rekayasa Perangkat Lunak (SWEBOK v4, Pressman, Wirfs-Brock, Kazman/SEI, Kruchten) dan pola soal pada Bundel Soal UAS RPL (2006/2007–2025/2026). Berkas asli tidak disertakan; tetap cocokan penekanan istilah dengan catatan dosen kelas Anda.</p>
+</article>
+<script src="assets/algos.js"></script><script src="assets/app.js"></script>
+<script>
+(function(){var c=document.getElementById('cards'),d=RPLStore.get('rpl:done',{});
+RPLNav.forEach(function(n,i){var a=document.createElement('a');a.className='card';a.href=n.file;
+a.innerHTML=(d[n.id]?'<span class="tag">✔ selesai</span>':'')+'<b>'+(i+1)+'. '+n.title+'</b><small>'+n.sub+'</small>';c.appendChild(a);});})();
+</script>
+</body></html>

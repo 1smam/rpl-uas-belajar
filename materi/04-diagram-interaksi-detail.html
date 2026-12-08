@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interaksi, Detail, Komponen &amp; Deployment · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="interaksi">
+<article>
+<div class="eyebrow">Bab 4 · Pemodelan Perilaku, Rancangan Rinci &amp; Tampilan 4+1</div>
+<h1>Diagram Sekuens, Kolaborasi, Kelas Detail, Activity, Statechart, Komponen &amp; Deployment</h1>
+<p class="lead">Semua diagram perancangan utama UAS RPL: Sekuens (ranah masalah vs solusi + fragmen), Kolaborasi, Kelas Rinci (visibility &amp; signature), Activity, Statechart, Komponen (bola-soket &amp; kisi berlapis), dan Deployment.</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#sekuens">Diagram Sekuens: Ranah Masalah vs Solusi &amp; Fragmen</a></li>
+<li><a href="#kolab">Sequence vs Collaboration Diagram</a></li>
+<li><a href="#kelas">Diagram Kelas Rinci: Visibility (+/−/#) &amp; Signature</a></li>
+<li><a href="#actstate">Activity Diagram &amp; Statechart (State Machine)</a></li>
+<li><a href="#komponen">Diagram Komponen (Bola-Soket, Kisi Berlapis) &amp; Deployment</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+Diagram kelas hanya menunjukkan struktur statis; <b>Diagram Sekuens / Kolaborasi</b> membuktikan apakah objek-objek itu sanggup menjalankan satu skenario dari awal sampai akhir. Pada tingkat <b>ranah solusi</b>, lifeline wajib aktor atau kelas/komponen nyata (<i>bukan</i> Front End/Back End/Database), setiap panah penuh cocok dengan method kelas penerima, dan jalur eksepsi memakai fragmen <code>alt</code>. Selanjutnya, kelas dikelompokkan ke <b>Diagram Komponen</b> (kisi baris lapisan × kolom fungsi, sambungan <b>bola-soket</b>) lalu ditempatkan di mesin pada <b>Diagram Deployment</b>.</div>
+
+<h2 id="sekuens">1. Diagram Sekuens: Ranah Masalah vs Solusi &amp; Fragmen</h2>
+<p>Diagram Sekuens menjawab: <i>untuk satu skenario, siapa meminta apa kepada siapa, dan dalam urutan apa</i> (tampilan Proses pada Model 4+1 Kruchten). Kuliah IF2150 membedakan dua tingkat yang <b>tidak boleh dicampur</b>:</p>
+<table>
+<tr><th>Aspek</th><th>Tingkat Ranah Masalah</th><th>Tingkat Ranah Solusi (Tugas &amp; UAS)</th></tr>
+<tr><td><b>Lifeline yang sah</b></td><td>Aktor dan fungsi dari hierarki fungsi SKPL (lulus <i>uji ganti-nama</i> bila alat berubah)</td><td>Aktor dan objek/komponen nyata yang tercantum pada Diagram Kelas/Arsitektur</td></tr>
+<tr><td><b>Yang TIDAK sah</b></td><td>Nama alat/teknologi (Pemindai Kartu, Basis Data) atau satu kotak “Sistem”</td><td>Nama golongan (Front End, Back End, Database), tabel SQL, atau urutan halaman UI</td></tr>
+<tr><td><b>Arti panah penuh</b></td><td>Satu pihak memerlukan hasil kerja pihak lain</td><td>Permintaan menjalankan <b>operasi/method</b> yang memang ada pada kelas penerima</td></tr>
+</table>
+
+<pre><code>Petugas       :LayarSirkulasi    :LayananSirkulasi     :Anggota       :Eksemplar     :Peminjaman
+  |--pindai(id)--&gt;|                     |                 |                |               |
+  |               |--pinjamkan(kode)---&gt;|                 |                |               |
+  |               |                     |--pinjam(eks)---&gt;|                |               |
+  |               |             +-------+---- alt [kuota &lt; batas &amp; tersedia] --------------+
+  |               |             |       |                 |--tersedia?()--&gt;|               |
+  |               |             |       |                 |--&lt;&lt;create&gt;&gt;---&gt;|--------------&gt;|
+  |               |             |       |                 |--tandaiPinjam()|               |
+  |               |             |       |&lt;--- peminjaman -|                |               |
+  |               |             +-------+---- [selain itu] --------------------------------+
+  |               |             |       |&lt;-ditolak(alasan)|                |               |
+  |               |             +-------+--------------------------------------------------+</code></pre>
+
+<p><b>Empat kata kunci fragmen UML 2.5</b>: <code>alt</code> (percabangan dua jalur atau lebih — wajib untuk jalur eksepsi!), <code>opt</code> (opsional tunggal), <code>loop</code> (pengulangan selama syarat benar), dan <code>ref</code> (merujuk diagram sekuens lain bila bingkai bersarang &gt; 2 tingkat). <b>Lima pemeriksaan wajib sebelum mengumpulkan</b>: (1) tiap lifeline ada di use case/diagram kelas, (2) tiap panah penuh cocok dengan operasi penerima, (3) tiap panah penuh punya asosiasi/dependensi searah tanpa melompati lapisan, (4) semua langkah skenario tergambar urut, dan (5) tiap jalur eksepsi punya cabang fragmen.</p>
+
+<h2 id="kolab">2. Sequence vs Collaboration (Communication) Diagram</h2>
+<p>Pertanyaan langganan UAS (2008/2009, 2009/2010, 2011/2012, 2012/2013): keduanya <b>isomorfis</b> (menggambarkan himpunan objek dan pengiriman pesan yang sama untuk satu skenario), tetapi berbeda penekanan visual:</p>
+<table>
+<tr><th>Aspek</th><th>Sequence Diagram</th><th>Collaboration / Communication Diagram</th></tr>
+<tr><td><b>Fokus utama</b></td><td><b>Urutan waktu</b> (kronologi pesan mengalir dari atas ke bawah)</td><td><b>Struktur tautan (link)</b> antarobjek yang saling berkomunikasi</td></tr>
+<tr><td><b>Penanda urutan</b></td><td>Posisi vertikal pada sumbu waktu + kotak aktivasi</td><td><b>Nomor urut pesan</b> pada panah di samping garis tautan (<code>1:</code>, <code>1.1:</code>, <code>2:</code>)</td></tr>
+<tr><td><b>Kelebihan</b></td><td>Sangat mudah membaca urutan &amp; percabangan <code>alt/loop</code></td><td>Cepat melihat keterkaitan objek mana saja yang menjadi tanggung jawab tiap kelas</td></tr>
+</table>
+
+<h2 id="kelas">3. Diagram Kelas Rinci: Visibility (+/−/#) &amp; Signature</h2>
+<p>Pada perancangan detail (mis. UAS 2011/2012 Soal 15 Toko Aneka &amp; UAS 2012/2013 Soal 6 KOMIKU), kelas tidak cukup hanya nama saja — harus dilengkapi <b>visibility, tipe data, nilai default, parameter, dan tipe kembalian</b>:</p>
+<table>
+<tr><th>Simbol</th><th>Visibility</th><th>Hak Akses</th><th>Pemakaian Baku</th></tr>
+<tr><td><code>-</code></td><td><b>private</b></td><td>Hanya dapat diakses oleh kelas itu sendiri</td><td>Hampir semua <b>atribut</b> (enkapsulasi) dan helper internal</td></tr>
+<tr><td><code>+</code></td><td><b>public</b></td><td>Dapat diakses oleh semua kelas lain</td><td><b>Operasi/method antarmuka</b> yang dipanggil objek lain</td></tr>
+<tr><td><code>#</code></td><td><b>protected</b></td><td>Dapat diakses oleh kelas itu sendiri dan <b>subkelas (turunannya)</b></td><td>Atribut/method dasar yang perlu dipakai ulang pada hierarki pewarisan</td></tr>
+</table>
+<div class="formula">Format UML Rinci:
+  Atribut : visibility namaAtribut : Tipe [= nilaiDefault]       →  - stokTersedia : int = 0
+  Operasi : visibility namaOperasi(p1: Tipe1, p2: Tipe2) : Ret   →  + hitungSubtotal() : long</div>
+
+<h2 id="actstate">4. Activity Diagram &amp; Statechart (State Machine)</h2>
+<ul>
+<li><b>Activity Diagram</b> (UAS 2010/2011, 2012/2013): memodelkan alur aktivitas / proses bisnis atau logika rinci sebuah method (seperti flowchart dengan dukungan <b>fork/join bar</b> untuk aktivitas paralel dan <b>swimlane</b> untuk pemisahan peran). Simbol: lingkaran penuh (start), persegi bersudut bulat (aktivitas), belah ketupat (decision/merge), garis tebal (fork/join), mata banteng (end).</li>
+<li><b>Statechart / State Machine Diagram</b> (UAS 2006/2007, 2010/2011, 2012/2013): memodelkan <b>seluruh riwayat hidup satu objek</b> melintasi berbagai skenario — menunjukkan keadaan (<i>state</i>), transisi antarstate berlabel <code>event [guard] / action</code>, state awal, dan state akhir. Contoh: status <code>Keranjang</code> (Kosong → Terisi → MenungguBayar → Selesai/Dibatalkan) atau <code>TransaksiATM</code> (Siap → VerifikasiPIN → PilihLayanan → Otorisasi → CetakSlip → Selesai).</li>
+</ul>
+
+<h2 id="komponen">5. Diagram Komponen (Bola-Soket, Kisi Berlapis) &amp; Deployment</h2>
+<p>Dalam <b>Model 4+1 Kruchten</b>: Diagram Kelas = <i>Logis</i>; Sekuens/Activity/State = <i>Proses</i>; Paket &amp; Komponen = <i>Pengembangan</i>; Deployment = <i>Fisik</i>; Use Case = <i>+1 Skenario</i>.</p>
+<ul>
+<li><b>Komponen yang sah</b>: bagian mekanis dengan satu pekerjaan jelas yang dipakai hanya lewat antarmukanya (mis. <code>PenghitungDenda</code>, <code>RepositoriPeminjaman</code>, <code>GerbangEmail</code>). <b>Tidak sah</b>: nama golongan (Front End/Back End/Database), nama fungsi ranah masalah (Sirkulasi), nama tanpa pekerjaan (Helper/Utilitas), atau nama tabel SQL.</li>
+<li><b>Notasi Bola-Soket</b>: <b>Bola</b> (<i>provided interface</i>) menempel pada komponen <b>penyedia</b> layanan (B); <b>Soket</b> (<i>required interface</i>) menempel pada komponen <b>pemakai</b> (A). Artinya <b>A bergantung pada B</b> (soket di pihak yang bergantung).</li>
+<li><b>Kisi Diagram Komponen</b>: baris = 4 lapisan (<i>Penyajian, Aplikasi, Domain, Data</i>); kolom = fungsi tingkat atas dari SKPL. <b>Dua aturan keras</b>: (1) kebergantungan hanya ke lapisan yang sama atau <b>satu lapisan di bawahnya</b> (tidak boleh ke atas atau melompati lapisan), dan (2) <b>bebas lingkaran (asiklik)</b> — bila A↔B saling pakai, keduanya tak dapat diuji/dirilis terpisah.</li>
+<li><b>Diagram Deployment</b>: kotak 3D (<b>Node/Lokasi</b> fisik atau logis seperti Komputer Kasir, Server Aplikasi, Server DB), komponen yang berjalan di dalamnya (<b>tiap komponen berada di tepat satu lokasi</b>), dan garis <b>jalur komunikasi</b> (HTTPS, LAN, JDBC). Penempatan harus konsisten menjawab <code>Keb-NF</code> di SKPL (mis. butuh ketersediaan tinggi → jangan taruh semua di satu server tanpa cadangan).</li>
+</ul>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li><b>Rantai keterlacakan penuh (IF2150):</b> <code>Keb-F → Use Case → Skenario → Sekuens → Kelas → Komponen → Deployment</code>. Soal analisis keterlacakan menuntut 3 langkah: (1) temukan 1 ketidakcocokan, (2) jelaskan akibat di hilir, (3) usulkan perbaikan terkecil + harganya.</li>
+<li>Di UAS lama (2011/2012 &amp; 2012/2013), soal sering memberi daftar kelas BCE dan skenario bernomor lalu meminta Anda menggambar <b>Collaboration Diagram</b> dan <b>spesifikasi kelas lengkap (Java/C++/UML)</b>.</li>
+</ul></div>
+
+<h2 id="soal">6. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Collaboration Diagram Pengajuan FRS (UAS 2011/2012 Soal 12)</summary>
+<p><b>Kelas diberikan:</b> <code>FormDaftarKuliah</code> (B), <code>FormEntriFRS</code> (B), <code>PendaftaranController</code> (C), <code>Mahasiswa</code> (E), <code>FRS</code> (E), <code>Wali</code> (E), <code>Matakuliah</code> (E).</p>
+<p><b>Alur pesan bernomor (Collaboration):</b>
+<br><code>1: pilihMenuLihatDaftarKelas()</code> — Mahasiswa → FormDaftarKuliah
+<br><code>1.1: getDaftarKelasDibuka()</code> — FormDaftarKuliah → PendaftaranController
+<br><code>1.2: ambilKelasAktif()</code> — PendaftaranController → Matakuliah (kembali daftar kelas, tampil checkbox di FormDaftarKuliah)
+<br><code>2: pilihMKDanTekanAdd(daftarKode)</code> — Mahasiswa → FormDaftarKuliah
+<br><code>2.1: tampilkanRencanaStudi(daftarKode)</code> — FormDaftarKuliah → FormEntriFRS
+<br><code>3: tekanSubmit()</code> — Mahasiswa → FormEntriFRS
+<br><code>3.1: simpanFRS(nim, daftarKode)</code> — FormEntriFRS → PendaftaranController
+<br><code>3.2: validasiBatasSKS(daftarKode)</code> — PendaftaranController → Mahasiswa
+<br><code>3.3: &lt;&lt;create&gt;&gt; / simpanDetail(daftarKode)</code> — PendaftaranController → FRS
+<br><code>3.4: setWaliPenanggungJawab(frs)</code> — PendaftaranController → Wali
+<br><code>3.5: tampilkanPesanSukses()</code> — PendaftaranController → FormEntriFRS</p></details>
+
+<details><summary>Soal 2 · Perancangan Detail Kelas KOMIKU dalam Java (UAS 2012/2013 Soal 6)</summary>
+<pre><code>class fCariKomik {
+  private String selectedGenre;
+  private String keyword;
+  private CariKomikMgr mgr;
+  public void pilihGenre(String genre) { this.selectedGenre = genre; }
+  public void isiKeyword(String kw) { this.keyword = kw; }
+  public void tekanSearch() { displayHasil(mgr.cariKomik(selectedGenre, keyword)); }
+  public void displayHasil(List&lt;Komik&gt; daftar) { /* tampilkan ke layar */ }
+}
+class CariKomikMgr {
+  public List&lt;Komik&gt; cariKomik(String namaGenre, String keyword) {
+    String idG = GenreKomik.findIdByName(namaGenre);
+    return Komik.findByGenreAndTitle(idG, keyword);
+  }
+}
+class GenreKomik {
+  private String idGenre; private String namaGenre;
+  public static String findIdByName(String nama) { /* query genre */ return ""; }
+}
+class Komik {
+  private String idKomik; private String judul; private String idGenre; private int stok;
+  public static List&lt;Komik&gt; findByGenreAndTitle(String idG, String kw) { /* query komik */ return null; }
+}</code></pre></details>
+
+<details><summary>Soal 3 · Statechart Kelas Keranjang pada Use Case Membeli Buku (UAS 2010/2011)</summary>
+<p><b>Pembahasan:</b> <code>(●) → [Baru / Kosong]</code> —(<code>tambahBuku(b)</code>)→ <code>[Terisi]</code> (self-transition: <code>tambahBuku</code> / <code>hapusBuku [jml &gt; 1]</code>; jika <code>hapusBuku [jml == 1]</code> kembali ke <code>[Kosong]</code>). Dari <code>[Terisi]</code>: bila <code>tundaPembayaran()</code> → <code>[Tersimpan / Tertunda]</code> (dapat dilanjutkan lagi ke <code>[Terisi]</code> lewat <code>muatKeranjang()</code>); bila <code>checkout()</code> → <code>[MenungguPembayaran]</code> —(<code>pembayaranSah()</code>)→ <code>[Selesai / Lunas] → (◉)</code>.</p></details>
+
+<details><summary>Soal 4 · Deteksi Cacat Diagram Komponen &amp; Perbaikan Terkecil (Slide IF2150)</summary>
+<p><b>Kasus:</b> Pada kisi 4 lapis, <code>LayananSirkulasi</code> (Aplikasi) mengirim <code>simpan(peminjaman)</code> langsung ke <code>RepositoriPeminjaman</code> (Data), melewati lapisan Domain. <b>Analisis:</b> (1) Ketidakcocokan: kebergantungan melompati lapisan Domain. (2) Akibat: bila cara penyimpanan berubah, lapisan Aplikasi ikut terdampak. (3) Perbaikan terkecil: serahkan tanggung jawab penyimpanan ke komponen <code>Peminjaman</code> (lapisan Domain) melalui <code>DaftarPeminjaman.catat()</code> yang lalu memakai <code>RepositoriPeminjaman</code>; perbarui Diagram Sekuens. <b>Harga:</b> satu perantara/kelas tambahan tiap kali menyimpan.</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script>
+</body></html>

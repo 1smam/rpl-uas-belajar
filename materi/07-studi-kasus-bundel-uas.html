@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedah Studi Kasus Bundel UAS · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="kasus">
+<article>
+<div class="eyebrow">Bab 7 · Bagian II UAS (Bobot 40–60%)</div>
+<h1>Bedah Tuntas Studi Kasus Bundel Soal UAS (2006–2026)</h1>
+<p class="lead">Panduan konkret mengerjakan Bagian II UAS RPL dari narasi hingga Use Case, Skenario Normal/Alternatif/Eksepsi, Class Diagram (BCE + visibility &amp; tipe), Sequence/Collaboration Diagram, hingga Tabel Kasus Uji Black-Box.</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#resep">Resep 5 Langkah Mengerjakan Studi Kasus UAS</a></li>
+<li><a href="#forum">Kasus 1: Forum Diskusi Olahraga (UAS 2025/2026)</a></li>
+<li><a href="#frs">Kasus 2: FRS Online / Pendaftaran Ulang (UAS 2007/2009/2011)</a></li>
+<li><a href="#atm">Kasus 3: Mesin ATM (UAS 2006/2007)</a></li>
+<li><a href="#komiku">Kasus 4: KOMIKU &amp; Laporan Toko Aneka (UAS 2011–2013)</a></li>
+<li><a href="#sitoko">Kasus 5: SITOKO &amp; SIPBENGKEL (UAS 2007/2008 &amp; 2008/2009)</a></li>
+<li><a href="#soal">Latihan + pembahasan tambahan</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+Di hampir semua UAS RPL, Bagian II bernilai <b>50%</b> dan mengikuti pola tetap: <b>(1) Use Case</b> (temukan aktor manusia &amp; sistem eksternal + kata kerja tujuan), <b>(2) Skenario</b> (pra-kondisi, langkah normal, jalur alternatif/eksepsi, pasca-kondisi), <b>(3) Class Diagram</b> (pola BCE, multiplicity jelas, atribut <code>-</code> bertipe, operasi <code>+</code> lengkap), <b>(4) Sequence / Collaboration</b> (lifeline = kelas di Class Diagram, panah = method, eksepsi pakai <code>alt</code>), dan <b>(5) Kasus Uji Black-Box</b> (normal + invalid/batas + eksternal).</div>
+
+<h2 id="resep">1. Resep 5 Langkah &amp; Explorer Blueprint Interaktif</h2>
+<p>Gunakan explorer di bawah untuk meninjau cepat aktor, use case, kelas BCE, urutan pesan, dan kasus uji kelima studi kasus utama Bundel Soal UAS, lalu pelajari pembahasan rincinya di tiap bagian:</p>
+<div class="tool" data-tool="casestudy"></div>
+
+<h2 id="forum">2. Kasus 1: Forum Diskusi Komunitas Olahraga (UAS 2025/2026)</h2>
+<p><b>Ringkasan soal:</b> Website komunitas olahraga terbuka bagi <b>anggota terdaftar</b>. Fitur utama <b>Forum Diskusi</b>: membuat topik diskusi, memberikan komentar/pendapat pada topik, serta memberi respons <b>suka / tidak suka</b> pada pendapat pengguna lain. Diminta: (1) potongan Use Case, (2) Class Diagram, (3) Sequence Diagram, (4) Rancangan Kasus Uji.</p>
+
+<h3>(1) Potongan Use Case &amp; Skenario Inti</h3>
+<ul>
+<li><b>Aktor:</b> <code>Anggota Terdaftar</code> (asumsi: sudah login/terautentikasi).</li>
+<li><b>Use Case:</b> <code>UC-01 Membuat Topik Diskusi</code>, <code>UC-02 Melihat Daftar &amp; Detail Topik</code>, <code>UC-03 Memberikan Komentar pada Topik</code>, <code>UC-04 Memberikan Respons (Suka/Tidak Suka) pada Komentar</code> (relasi <code>&lt;&lt;extend&gt;&gt;</code> ke <code>UC-02</code> saat membaca topik).</li>
+<li><b>Skenario Normal UC-03 (Memberikan Komentar):</b> Pra-kondisi: anggota sudah masuk &amp; membuka topik. (1) Anggota mengetik komentar dan menekan Kirim. (2) Sistem memvalidasi isi tidak kosong. (3) Sistem menyimpan komentar terkait topik &amp; penulis. (4) Sistem menampilkan komentar baru. Pasca-kondisi: komentar tersimpan dan tampil. <b>Jalur Eksepsi:</b> isi komentar kosong atau &gt; 2000 karakter → sistem menolak, menampilkan pesan validasi, data tidak berubah.</li>
+</ul>
+
+<h3>(2) Class Diagram (BCE + Visibility &amp; Tipe)</h3>
+<table>
+<tr><th>Kelas (BCE)</th><th>Atribut (<code>-</code>)</th><th>Operasi Utama (<code>+</code>)</th><th>Relasi &amp; Multiplicity</th></tr>
+<tr><td><b>FormForumDiskusi</b> (B)</td><td><code>- topikAktifId: String</code></td><td><code>+ tampilkanTopik(id: String): void</code><br><code>+ submitKomentar(idTopik: String, isi: String): void</code><br><code>+ klikRespons(idKomentar: String, tipe: TipeRespons): void</code></td><td>asosiasi → <code>ForumController</code> (1)</td></tr>
+<tr><td><b>ForumController</b> (C)</td><td><code>- anggotaAktif: Anggota</code></td><td><code>+ buatTopik(judul: String, isi: String): TopikDiskusi</code><br><code>+ tambahKomentar(idTopik: String, isi: String): Komentar</code><br><code>+ beriRespons(idKomentar: String, tipe: TipeRespons): int</code></td><td>dependensi → <code>TopikDiskusi</code>, <code>Komentar</code>, <code>Respons</code></td></tr>
+<tr><td><b>Anggota</b> (E)</td><td><code>- idAnggota: String</code><br><code>- nama: String</code><br><code>- statusAktif: boolean = true</code></td><td><code>+ isTerdaftar(): boolean</code></td><td>1 — 0..* <code>TopikDiskusi</code>; 1 — 0..* <code>Komentar</code>; 1 — 0..* <code>Respons</code></td></tr>
+<tr><td><b>TopikDiskusi</b> (E)</td><td><code>- idTopik: String</code><br><code>- judul: String</code><br><code>- isi: String</code><br><code>- tglBuat: DateTime</code></td><td><code>+ tambahKomentar(k: Komentar): void</code><br><code>+ getDaftarKomentar(): List&lt;Komentar&gt;</code></td><td>1 ◆— 0..* <code>Komentar</code> (komposisi)</td></tr>
+<tr><td><b>Komentar</b> (E)</td><td><code>- idKomentar: String</code><br><code>- isi: String</code><br><code>- jmlSuka: int = 0</code><br><code>- jmlTidakSuka: int = 0</code></td><td><code>+ catatRespons(a: Anggota, tipe: TipeRespons): void</code><br><code>+ hitungTotalRespons(): void</code></td><td>1 ◆— 0..* <code>Respons</code> (komposisi)</td></tr>
+<tr><td><b>Respons</b> (E)</td><td><code>- idRespons: String</code><br><code>- tipe: TipeRespons</code> (SUKA/TIDAK_SUKA)</td><td><code>+ ubahTipe(tipeBaru: TipeRespons): void</code></td><td>unik per pasangan (<code>Anggota</code>, <code>Komentar</code>)</td></tr>
+</table>
+
+<h3>(3) Sequence Diagram (Memberi Komentar &amp; Respons)</h3>
+<pre><code>Anggota       :FormForumDiskusi     :ForumController      :TopikDiskusi       :Komentar       :Respons
+  |--submitKomentar(idT,isi)-&gt;|             |                   |                 |               |
+  |                           |--tambahKomentar(idT,isi)-&gt;|     |                 |               |
+  |                           |             |--cari(idT)-------&gt;|                 |               |
+  |                           |     +-------+-- alt [isi != "" &amp; panjang &lt;= 2000] ----------------+
+  |                           |     |       |--&lt;&lt;create&gt;&gt;(isi,anggota)-----------&gt;|               |
+  |                           |     |       |--tambahKomentar(k)-&gt;|               |               |
+  |                           |     |&lt;--sukses(k)--|            |                 |               |
+  |                           |     +-------+-- [isi kosong / terlalu panjang] -------------------+
+  |                           |     |&lt;--galat("Isi tidak valid")|                 |               |
+  |                           |     +-------+-----------------------------------------------------+
+  |--klikRespons(idK,SUKA)---&gt;|--beriRespons(idK,SUKA)---&gt;|-----------------------|--catatRespons-&gt;|</code></pre>
+
+<h3>(4) Rancangan Kasus Uji (Black-Box)</h3>
+<table>
+<tr><th>ID</th><th>Use Case</th><th>Kondisi Awal</th><th>Masukan</th><th>Hasil Diharapkan</th></tr>
+<tr><td><b>TC-01</b></td><td>Buat Topik</td><td>Anggota login</td><td><code>judul="Final NBA"</code>, <code>isi="Analisis..."</code></td><td>Topik tersimpan, tampil di daftar forum</td></tr>
+<tr><td><b>TC-02</b></td><td>Buat Topik (Eksepsi)</td><td>Anggota login</td><td><code>judul=""</code>, <code>isi="Tes"</code></td><td>Ditolak, pesan “Judul wajib diisi”, tidak tersimpan</td></tr>
+<tr><td><b>TC-03</b></td><td>Komentar (Normal)</td><td>Topik T01 terbuka</td><td><code>isi="Setuju dengan strategi ini"</code></td><td>Komentar baru tersimpan &amp; tampil di bawah T01</td></tr>
+<tr><td><b>TC-04</b></td><td>Komentar (Eksepsi)</td><td>Pengunjung belum login</td><td>Klik tombol kirim komentar</td><td>Ditolak, diarahkan ke halaman login</td></tr>
+<tr><td><b>TC-05</b></td><td>Respons (Normal)</td><td>Komentar K01 (Suka=0)</td><td>Anggota A klik <code>SUKA</code></td><td>Respons tersimpan, <code>jmlSuka</code> menjadi 1</td></tr>
+<tr><td><b>TC-06</b></td><td>Respons (Ubah/Toggle)</td><td>A sudah klik <code>SUKA</code> di K01</td><td>Anggota A klik <code>TIDAK_SUKA</code></td><td>Respons diperbarui (tidak ganda): <code>jmlSuka=0</code>, <code>jmlTidakSuka=1</code></td></tr>
+</table>
+
+<h2 id="frs">3. Kasus 2: FRS Online / Pendaftaran Ulang Mahasiswa (UAS 2007/2009/2011)</h2>
+<p><b>Aktor:</b> <code>Mahasiswa</code>, <code>Dosen Wali</code>, <code>Petugas Administrasi/Dirdik</code>, serta dua sistem eksternal <code>SIKAD</code> (daftar MK dibuka &amp; transkrip) dan <code>SISKEU</code> (status pembayaran SPP pada versi UAS 2009/2010).</p>
+<ul>
+<li><b>Use Case:</b> <code>UC-01 Mengajukan Usulan MK (FRS)</code>, <code>UC-02 Merevisi Usulan MK</code>, <code>UC-03 Menyetujui/Menolak Usulan FRS</code> (Wali; akses transkrip dari SIKAD), <code>UC-04 Mencetak &amp; Memvalidasi KSM</code> (Petugas; <code>&lt;&lt;include&gt;&gt;</code> Cek Status SPP ke SISKEU).</li>
+<li><b>Skenario Normal vs Alternatif UC-01:</b> Normal = mengetik kode MK → validasi ke SIKAD → simpan; <b>Alternatif</b> (persis Soal 12 UAS 2011/2012) = memilih menu lihat daftar kelas dibuka → centang checkbox MK → tekan <i>add</i> → tampil rencana studi → tekan <i>submit</i> → sukses! <b>Eksepsi:</b> total SKS melebihi batas IPK atau kelas penuh / SIKAD tidak merespons.</li>
+<li><b>Kelas Utama (BCE):</b> <code>FormDaftarKuliah</code> (B), <code>FormEntriFRS</code> (B), <code>PendaftaranController</code> (C), <code>Mahasiswa</code> (E: <code>-nim:String, -ipk:float</code>; <code>+hitungMaxSKS():int</code>), <code>FRS</code> (E: <code>-idFRS:String, -status:StatusFRS</code>; <code>+tambahMK(mk):void</code>), <code>Matakuliah</code> (E: <code>-kodeMK:String, -sks:int</code>), <code>Wali</code> (E: <code>+putuskanFRS(frs, setuju):void</code>).</li>
+</ul>
+
+<h2 id="atm">4. Kasus 3: Mesin ATM (UAS 2006/2007)</h2>
+<p><b>Aktor:</b> <code>Nasabah</code>, <code>Petugas Bank</code> (kartu ATM khusus → tampilan menu berbeda), serta sistem eksternal <code>Sistem Bank</code> (otorisasi), <code>Sistem PLN</code>, <code>Sistem Telkom</code>, dan <code>Sistem PDAM</code>.</p>
+<ul>
+<li><b>Use Case Lengkap:</b> Nasabah → <i>Tarik Uang Tunai</i>, <i>Transfer Antar Rekening</i>, <i>Bayar Tagihan (PLN/Telkom/PDAM)</i>; Petugas Bank → <i>Tambah/Kurangi Uang Tunai</i>, <i>Unduh Data Transaksi</i>. Seluruh transaksi memiliki relasi <code>&lt;&lt;include&gt;&gt; Cetak Slip Transaksi</code>; Tarik Tunai &amp; Transfer <code>&lt;&lt;include&gt;&gt; Otorisasi Sistem Bank</code>.</li>
+<li><b>Kelas Analisis Pembayaran (BCE):</b> <code>LayarMenuATM</code> (B), <code>PrinterSlip</code> (B), <code>PembayaranController</code> (C), <code>Rekening</code> (E), <code>TransaksiPembayaran</code> (E).</li>
+<li><b>Sequence Pembayaran:</b> <code>Nasabah → LayarMenuATM: pilihBayar(jenis, noPel) → PembayaranController → SistemMitra (PLN/Telkom/PDAM): cekTagihan() → nominal → konfirmasi Nasabah → SistemBank: otorisasiDebit() → alt [disetujui]: SistemMitra.konfirmasiLunas() → PrinterSlip.cetakSlip() | [ditolak/saldo kurang]: tampilkanPesanGagal()</code>.</li>
+<li><b>Statechart <code>TransaksiPembayaran</code>:</b> <code>(●) → [Inisiasi] → [CekTagihan] → [MenungguKonfirmasi] → [OtorisasiBank] → [Lunas &amp; CetakSlip] → (◉)</code> (dengan cabang transisi <code>gagal/batal → [Dibatalkan] → (◉)</code>).</li>
+</ul>
+
+<h2 id="komiku">5. Kasus 4: KOMIKU &amp; Laporan Toko Aneka (UAS 2011–2013)</h2>
+<h3>A. Laporan Keuangan Harian Toko Aneka (UAS 2011/2012 Soal 15)</h3>
+<p>Empat kelas diberikan: <code>Laporan</code>, <code>Penjualan</code>, <code>Kehilangan</code>, <code>Barang</code>. Fokus soal adalah ketepatan <b>asosiasi, multiplicity, visibility, tipe data, default, dan signature operasi</b>:</p>
+<table>
+<tr><th>Kelas</th><th>Asosiasi</th><th>Atribut Lengkap</th><th>Operasi Lengkap</th></tr>
+<tr><td><b>Laporan</b></td><td>1 ◇— 0..* <code>Penjualan</code><br>1 ◇— 0..* <code>Kehilangan</code></td><td><code>- tanggal: Date</code><br><code>- daftarPenjualan: List&lt;Penjualan&gt;</code><br><code>- daftarKehilangan: List&lt;Kehilangan&gt;</code></td><td><code>+ getSubtotalPenjualan(): long</code><br><code>+ getSubtotalKehilangan(): long</code><br><code>+ getTotalDiterima(): long</code> (penjualan − kehilangan)<br><code>+ cetakLaporan(): void</code></td></tr>
+<tr><td><b>Penjualan</b></td><td>0..* — 1 <code>Barang</code></td><td><code>- barang: Barang</code><br><code>- jumlah: int = 0</code><br><code>- discount: long = 0</code></td><td><code>+ hitungDiterima(): long</code> (<code>jumlah*(harga−discount)</code> atau <code>jumlah*harga−discount</code> — tulis asumsi! Pada tabel soal: 15×(1200−200)=15000, 25×(3500−500)=75000 → diskon per unit!)</td></tr>
+<tr><td><b>Kehilangan</b></td><td>0..* — 1 <code>Barang</code></td><td><code>- barang: Barang</code><br><code>- jumlah: int = 0</code></td><td><code>+ hitungKerugian(): long</code> (<code>jumlah * barang.getHarga()</code>)</td></tr>
+<tr><td><b>Barang</b></td><td>direferensikan Penjualan &amp; Kehilangan</td><td><code>- kodeBarang: String</code><br><code>- namaBarang: String</code><br><code>- harga: long = 0</code></td><td><code>+ getNamaBarang(): String</code><br><code>+ getHarga(): long</code></td></tr>
+</table>
+<div class="box ok"><span class="t">Detail jeli dari angka soal Toko Aneka!</span>Cek baris tabel soal UAS 2011/2012: Sabun Lux jumlah 15, harga 1200, discount 200 → diterima <code>15000 = 15 × (1200 − 200)</code>; Pepsoden jumlah 25, harga 3500, discount 500 → diterima <code>75000 = 25 × (3500 − 500)</code>. Menuliskan rumus <code>jumlah * (barang.getHarga() - discount)</code> menunjukkan ketelitian tinggi!</div>
+
+<h3>B. KOMIKU — Peminjaman Buku Komik (UAS 2012/2013)</h3>
+<ul>
+<li><b>External Entity (DFD):</b> Calon Anggota, Anggota, Petugas, Pemilik, Layanan Email.</li>
+<li><b>DFD Level 1 (6 proses):</b> <code>1.0 Registrasi &amp; Buat Smartcard</code>, <code>2.0 Cari &amp; Pesan Komik</code>, <code>3.0 Peminjaman &amp; Pengembalian (potong voucher)</code>, <code>4.0 Beli/Isi Voucher</code>, <code>5.0 Kelola Data Komik</code>, <code>6.0 Lihat Statistik Peminjaman</code>.</li>
+<li><b>Arsitektur (No. 4):</b> Gaya <b>Berlapis (4 lapis) di atas Repositori Basis Data bersama</b> — <i>Presentation</i> (Terminal Anggota, Layar Petugas, Dasbor Pemilik), <i>Application</i> (Layanan Anggota/Sirkulasi/Katalog/Laporan), <i>Domain</i> (Anggota, Komik, Peminjaman, Voucher), <i>Data/External</i> (Repositori DB, Pembaca Smartcard, Gerbang Email).</li>
+<li><b>Kolaborasi &amp; Kelas Detail <code>Mencari Komik</code> (No. 5–6):</b> <code>Anggota —1:pilihGenre/isiKeyword/tekanSearch→ fCariKomik —1.1:cariKomik(g,kw)→ CariKomikMgr —1.2:findIdByName(g)→ GenreKomik</code> &amp; <code>—1.3:findByGenreAndTitle(idG,kw)→ Komik —1.4:displayHasil(list)→ fCariKomik</code>.</li>
+</ul>
+
+<h2 id="sitoko">6. Kasus 5: SITOKO &amp; SIPBENGKEL (UAS 2007/2008 &amp; 2008/2009)</h2>
+<ul>
+<li><b>SITOKO (UAS 2007/2008):</b> Aktor = <code>Pembeli</code>, <code>Operator</code>, <code>SIKREDIT</code>. Use Case = Cari &amp; Pilih Barang, Pesan &amp; Beli Barang (<code>&lt;&lt;include&gt;&gt;</code> Bayar Online via SIKREDIT), Kelola Barang (Operator). Kuncinya di Sequence Diagram: <code>PembelianController</code> meneruskan info kartu kredit ke <code>SIKREDIT</code>; status <code>Pesanan</code> hanya berubah <i>SAH/LUNAS</i> dan stok <code>Barang</code> berkurang bila <code>SIKREDIT</code> mengembalikan status berhasil!</li>
+<li><b>SIPBENGKEL (UAS 2008/2009):</b> Aktor = <code>Calon Pelanggan</code>, <code>Pelanggan</code> (generalisasi dari Calon Pelanggan), <code>Admin</code>, <code>SIPUSAT</code>. Use Case = Lihat Info Layanan, Daftar Layanan Online, Daftar Menjadi Pelanggan, Kelola Informasi (Admin). Kuncinya di Skenario &amp; Sequence Pendaftaran Layanan: gunakan fragmen <code>alt</code> untuk kondisi <i>bengkel penuh / alat khusus tidak tersedia</i> → sistem menawarkan pendaftaran ke <code>SIPUSAT</code> → <code>alt [setuju]</code> kirim data ke <code>SIPUSAT</code> &amp; terima konfirmasi, <code>[tolak]</code> batalkan pesanan.</li>
+</ul>
+
+<div class="box exam"><span class="t">Pola umum semua studi kasus UAS</span>
+Setiap narasi soal hampir selalu menyisipkan <b>satu sistem eksternal</b> (SIKAD, SISKEU, SIKREDIT, SIPUSAT, PLN/Bank) dan <b>satu kondisi penolakan/pengalihan</b> (saldo/voucher kurang, SPP belum lunas, bengkel penuh, judul kosong). Jangan pernah lewatkan keduanya di Use Case, fragmen <code>alt</code> Sequence, maupun Tabel Kasus Uji!</div>
+
+<h2 id="soal">7. Latihan + pembahasan tambahan</h2>
+
+<details><summary>Soal 1 · Class Diagram Facebook dari Daftar Kebutuhan FB-001 s.d. FB-009 (UAS 2011/2012 Soal 14)</summary>
+<p><b>Pembahasan:</b> Kelas inti: <code>Pengguna</code> (<code>-id, -email, -password</code>; <code>+registrasi()</code>), <code>Notifikasi</code> (<code>-id, -pesan, -dibaca</code>), <code>Status</code> (<code>-id, -isi, -sumber:Enum{FB,TWITTER}</code>; <code>+kirimKeBlog()</code>), <code>Komentar</code> (komposisi ke <code>Status</code>), <code>Foto</code> (<code>+upload(), +download()</code>), <code>Note</code>, serta dua antarmuka eksternal <code>GatewayBlog</code> (kirim status ke Blog &amp; tarik artikel Blog untuk FB-007 &amp; FB-009) dan <code>GatewayTwitter</code> (tarik status Twitter ke <code>Status</code> untuk FB-008).</p></details>
+
+<details><summary>Soal 2 · Penyewaan Bus Pariwisata: Use Case &amp; Aturan Uang Muka 20% (UAS 2010/2011)</summary>
+<p><b>Pembahasan:</b> Aktor: <code>Client</code>, <code>Admin/Petugas</code>, <code>Payment Gateway</code> (untuk kartu kredit/debit). Use Case: <i>Konsultasi Harga Sewa</i> (hitung dari kapasitas, tujuan, tanggal, lama, fasilitas tambahan), <i>Memesan Bus</i> (menghasilkan tagihan DP minimal 20% &amp; sisa bayar terpisah), <i>Membayar DP / Pelunasan</i>, <i>Memperbaiki Data Pemesanan</i>, <i>Membatalkan Reservasi</i>. Pada Class <code>Pemesanan</code>, tambahkan atribut <code>-totalBiaya: long</code>, <code>-uangMuka: long</code> dan method validasi <code>+validasiDP(nominal: long): boolean</code> (harus <code>nominal &gt;= 0.2 * totalBiaya</code>).</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script><script src="../assets/tools.js"></script>
+</body></html>

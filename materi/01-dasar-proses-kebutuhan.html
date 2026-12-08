@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dasar RPL, Proses &amp; SKPL · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="dasar">
+<article>
+<div class="eyebrow">Bab 1 · IF2150 Rekayasa Perangkat Lunak</div>
+<h1>Dasar RPL, SDLC, Model Proses &amp; Rekayasa Kebutuhan (SKPL/SRS)</h1>
+<p class="lead">Mengapa rekayasa perangkat lunak dibutuhkan, daur hidup SDLC, perbandingan model proses, serta cara menyusun SKPL/SRS menurut SWEBOK v4, pola EARS, dan keterlacakan dua arah.</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#dasar">Definisi RPL &amp; System vs Software Engineering</a></li>
+<li><a href="#sdlc">SDLC &amp; Model Proses Perangkat Lunak</a></li>
+<li><a href="#re">Rekayasa Kebutuhan (Requirements Engineering)</a></li>
+<li><a href="#skpl">SKPL / SRS menurut SWEBOK v4</a></li>
+<li><a href="#ears">Pola EARS, Kriteria Penerimaan &amp; Keterlacakan</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+<b>Rekayasa Perangkat Lunak (RPL)</b> adalah pendekatan sistematis, disiplin, dan terukur untuk membangun, mengoperasikan, dan memelihara perangkat lunak bermutu (IEEE). Fondasinya adalah <b>SKPL (SRS)</b> yang menyatakan <b>APA</b> yang harus dipenuhi sistem — <i>bukan bagaimana merancangnya</i>. Kebutuhan dibagi menjadi fungsional, non-fungsional (terukur dengan angka), batasan, dan aturan domain, lalu dijaga sebagai <i>baseline</i> lewat <b>matriks keterlacakan dua arah</b>.</div>
+
+<h2 id="dasar">1. Definisi RPL &amp; System vs Software Engineering</h2>
+<p>Perangkat lunak modern hadir di mana-mana (kendali rem mobil, meteran prabayar, pembayaran QRIS, sistem akademik) dan baru terasa kehadirannya saat gagal. Berbeda dari benda fisik, perangkat lunak tidak aus secara fisik, melainkan <b>memburuk (deteriorate)</b> akibat perubahan berulang yang memperbesar kerumitan. Wilander (2011) merangkum <b>5 dimensi kerumitan</b>: <i>skala</i> (jumlah kode/bagian), <i>keragaman</i> (teknologi/platform), <i>keterhubungan</i> (dependensi), <i>dinamika</i> (jumlah state), dan <i>penghalusan</i> (kasus tepi).</p>
+
+<table>
+<tr><th>Aspek</th><th>System Engineering</th><th>Software Engineering (RPL)</th></tr>
+<tr><td><b>Lingkup</b></td><td>Seluruh sistem berbasis komputer: perangkat keras, perangkat lunak, manusia, basis data, dokumen, prosedur</td><td>Subsistem perangkat lunak beserta metode, proses, dan kakasnya</td></tr>
+<tr><td><b>Fokus</b></td><td>Menentukan tujuan sistem global lalu mengalokasikan peran ke tiap elemen (HW vs SW vs manusia)</td><td>Merekayasa elemen perangkat lunak secara sistematis agar andal, terukur, dan mudah dipelihara</td></tr>
+<tr><td><b>Urutan</b></td><td>Dilakukan lebih awal untuk menetapkan batas sistem dan antarmuka antarelemen</td><td>Menerima alokasi kebutuhan perangkat lunak dari rekayasa sistem</td></tr>
+</table>
+
+<h2 id="sdlc">2. SDLC &amp; Model Proses Perangkat Lunak</h2>
+<p><b>SDLC (Software Development Life Cycle)</b> menggambarkan rangkaian fase generik pembangunan perangkat lunak: <b>Komunikasi/Analisis Kebutuhan → Perencanaan → Pemodelan/Perancangan → Konstruksi (Pengkodean &amp; Pengujian) → Deployment &amp; Pemeliharaan</b>, ditambah aktivitas payung (<i>umbrella activities</i>) seperti SQA, SCM, dan manajemen risiko.</p>
+
+<table>
+<tr><th>Model Proses</th><th>Karakteristik Utama</th><th>Cocok untuk</th><th>Kelemahan Utama</th></tr>
+<tr><td><b>Waterfall</b></td><td>Linear sekuensial; tiap fase menghasilkan dokumen baku sebelum lanjut</td><td>Kebutuhan sangat stabil dan jelas sejak awal</td><td>Sulit mengakomodasi perubahan; perangkat lunak baru terlihat di akhir</td></tr>
+<tr><td><b>Prototyping</b></td><td>Membangun purwarupa cepat untuk mengklarifikasi kebutuhan bersama klien</td><td>Kebutuhan awal masih kabur atau UI kritis</td><td>Godaan merilis prototipe berkualitas rendah langsung ke produksi</td></tr>
+<tr><td><b>Incremental</b></td><td>Sistem dikirim bertahap dalam beberapa inkremen fungsional yang langsung dapat dipakai</td><td>Tim butuh rilis bertahap dengan prioritas fitur inti dulu</td><td>Membutuhkan arsitektur dasar yang stabil agar inkremen mudah disatukan</td></tr>
+<tr><td><b>Spiral (Boehm)</b></td><td>Iteratif + <b>analisis risiko eksplisit</b> di setiap putaran (tujuan → risiko → rekayasa → evaluasi)</td><td>Proyek berskala besar dan berisiko tinggi</td><td>Manajemen kompleks dan butuh keahlian penilaian risiko yang kuat</td></tr>
+<tr><td><b>Agile (Scrum / XP)</b></td><td>Iterasi pendek (<i>sprint</i>), kolaborasi erat dengan pelanggan, adaptif terhadap perubahan</td><td>Lingkungan bisnis cepat berubah, kebutuhan berkembang</td><td>Dokumentasi dan arsitektur rentan terabaikan tanpa disiplin tim</td></tr>
+</table>
+
+<h2 id="re">3. Rekayasa Kebutuhan (Requirements Engineering)</h2>
+<p><b>Requirements Engineering (RE)</b> adalah proses menemukan, menganalisis, mendokumentasikan, dan menjaga kesepakatan kebutuhan perangkat lunak. Tujuh langkah utamanya (Pressman / SWEBOK):</p>
+<ol>
+<li><b>Inception</b> — memahami masalah dasar, pemangku kepentingan, dan lingkup awal.</li>
+<li><b>Elicitation</b> — menggali kebutuhan lewat wawancara, observasi, lokakarya, atau analisis dokumen.</li>
+<li><b>Elaboration</b> — memperhalus hasil elisitasi menjadi model skenario, fungsi, dan data.</li>
+<li><b>Negotiation</b> — menyelesaikan konflik kebutuhan, prioritas (mis. MoSCoW), biaya, dan jadwal.</li>
+<li><b>Specification</b> — menuangkan kesepakatan secara tertulis ke dalam <b>SKPL / SRS</b>.</li>
+<li><b>Validation</b> — memeriksa apakah kebutuhan lengkap, konsisten, tak ambigu, dan sesuai maksud klien (review/inspeksi).</li>
+<li><b>Requirements Management</b> — mengendalikan perubahan, versi, dan <b>keterlacakan</b> sepanjang proyek.</li>
+</ol>
+
+<h2 id="skpl">4. SKPL / SRS menurut SWEBOK v4</h2>
+<p>Di kelas IF2150, <i>Software Requirements Specification (SRS)</i> disebut <b>SKPL (Spesifikasi Kebutuhan Perangkat Lunak)</b>. SWEBOK v4 menekankan prinsip <b>“apa, bukan bagaimana”</b>: keputusan teknologi, struktur kelas, atau tata letak tombol masuk ke dokumen desain (<b>DPPL</b>), bukan SKPL. Tidak ada satu template wajib (<i>no standard answers</i>) — mulailah dari <b>analisis audiens</b> (siapa pembaca dan apa yang mereka butuhkan).</p>
+
+<table>
+<tr><th>Kategori dalam SKPL</th><th>Penjelasan &amp; Contoh</th></tr>
+<tr><td><b>Kebutuhan Fungsional</b> (<code>Keb-F</code>)</td><td>Perilaku yang teramati; kebijakan dan layanan yang ditegakkan sistem (mis. pengajuan FRS, pencatatan peminjaman).</td></tr>
+<tr><td><b>Kebutuhan Non-Fungsional</b> (<code>Keb-NF</code>)</td><td>Terbagi dua: <b>(a) Batasan kualitas layanan (QoS)</b> seperti kinerja, keandalan, keamanan — <i>wajib terukur dengan angka</i> (pemicu, beban, respons, ukuran, ambang, cara ukur); dan <b>(b) Batasan teknologi</b> (platform, bahasa, DB yang diwajibkan/dilarang).</td></tr>
+<tr><td><b>Aturan Domain</b></td><td>Aturan yang berlaku bahkan tanpa sistem (mis. batas 24 SKS, tarif denda). Perangkat lunak hanya menegakkannya; bila angkanya berubah, kebutuhannya tetap.</td></tr>
+<tr><td><b>Kebutuhan Produk vs Proyek</b></td><td>SKPL fokus pada <b>kebutuhan produk</b>. Biaya, jadwal, dan jumlah staf adalah kebutuhan proyek (di luar lingkup inti SRS).</td></tr>
+</table>
+
+<p><b>Sifat kebutuhan yang baik</b>: per butir harus <i>tidak ambigu</i>, <i>dapat diverifikasi (testable)</i>, <i>atomik</i> (satu kebutuhan satu kalimat), <i>mengikat</i>, dan memakai kosakata pemangku kepentingan. Sebagai kumpulan, SKPL harus <i>lengkap</i>, <i>ringkas</i>, <i>konsisten internal &amp; eksternal</i>, dan <i>layak (feasible)</i>. Setelah disepakati pada <i>Software Specification Review</i>, SKPL menjadi <b>baseline</b> yang dikendalikan.</p>
+
+<h2 id="ears">5. Pola EARS, Kriteria Penerimaan &amp; Keterlacakan</h2>
+<p>Agar bahasa alami tidak ambigu, gunakan <b>pola EARS</b> untuk kalimat kebutuhan dan bentuk <b>Diberikan / ketika / maka</b> (Given/When/Then) untuk kriteria penerimaan (ATDD/BDD):</p>
+<table>
+<tr><th>Pola EARS</th><th>Bentuk Kalimat</th><th>Keterangan</th></tr>
+<tr><td>Ubiquitous</td><td><code>Sistem harus &lt;respons&gt;.</code></td><td>Selalu berlaku tanpa pemicu khusus</td></tr>
+<tr><td>Event-driven</td><td><code>Ketika &lt;pemicu&gt;, sistem harus &lt;respons&gt;.</code></td><td>Dipicu kejadian tertentu (jalur normal)</td></tr>
+<tr><td>State-driven</td><td><code>Selama &lt;keadaan&gt;, sistem harus &lt;respons&gt;.</code></td><td>Berlaku selama sistem pada state tertentu</td></tr>
+<tr><td>Optional feature</td><td><code>Jika tersedia &lt;fitur&gt;, sistem harus &lt;respons&gt;.</code></td><td>Berlaku untuk varian/fitur opsional</td></tr>
+<tr><td>Unwanted behaviour</td><td><code>Bila &lt;kondisi salah&gt;, sistem harus &lt;respons&gt;.</code></td><td>Wajib muncul sebagai <b>jalur eksepsi</b> di skenario!</td></tr>
+</table>
+
+<div class="formula">Rantai Keterlacakan Dua Arah (ISO/IEC/IEEE 29148):
+  Maju   : Keb-F-nn  ──►  UC-nn  ──►  SK-uc-nn  ──►  KP-uc-nn  ──►  UJI-uc-nn  ──►  Kode
+  Mundur : UJI-uc-nn ──►  ...    ──►  Keb-F-nn  ──►  Pemangku Kepentingan
+  (Keb-NF menyumbang ukuran &amp; ambang ke KP serta keputusan arsitektur/ADR)</div>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li>Bedakan <b>kebutuhan yatim</b> (<code>Keb-F</code> tidak muncul di matriks) vs <b>scope creep</b> (<code>UC</code> tanpa <code>Keb-F</code>). Baris kosong pada matriks adalah <b>temuan</b> yang wajib ditindaklanjuti.</li>
+<li>Soal klasik UAS 2007/2008 &amp; 2012/2013: definisi RPL, SDLC, 3 model proses, System vs SE, langkah Requirement Engineering, serta alasan mengapa keilmuan SE diperlukan.</li>
+<li>Soal Benar/Salah UAS 2011/2012 #1 &amp; #6: memodelkan kebutuhan user = tahap <i>analisis</i> (bukan perancangan); antarmuka sistem umumnya <i>bukan</i> functional requirement inti.</li>
+</ul></div>
+
+<h2 id="soal">6. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Definisi RPL &amp; SDLC (UAS 2007/2008)</summary>
+<p><b>Pertanyaan:</b> (a) Apa yang dimaksud dengan Rekayasa Perangkat Lunak? (b) Uraikan secara singkat daur hidup pembangunan perangkat lunak (SDLC).</p>
+<p><b>Pembahasan:</b> (a) RPL adalah disiplin teknik yang menerapkan prinsip sistematis, terukur, dan terencana pada seluruh aspek produksi perangkat lunak — mulai dari spesifikasi kebutuhan hingga pemeliharaan — untuk menghasilkan perangkat lunak yang andal, efisien, tepat waktu, dan sesuai anggaran. (b) SDLC mencakup fase: (1) Analisis &amp; Spesifikasi Kebutuhan (memahami masalah &amp; menyusun SKPL), (2) Perancangan (arsitektur, data, antarmuka, komponen rinci / DPPL), (3) Implementasi/Pengkodean, (4) Pengujian (unit, integrasi, validasi, sistem), dan (5) Operasi &amp; Pemeliharaan (perbaikan cacat, adaptasi, peningkatan fitur).</p></details>
+
+<details><summary>Soal 2 · Bandingkan 3 Model Proses Perangkat Lunak (UAS 2007/2008)</summary>
+<p><b>Pertanyaan:</b> Sebutkan minimal tiga model proses pembangunan perangkat lunak beserta karakteristik pembedanya.</p>
+<p><b>Pembahasan:</b> (1) <b>Waterfall</b>: aliran satu arah bertahap dengan artefak baku di tiap gerbang; cocok bila kebutuhan stabil, lemah menghadapi perubahan di tengah jalan. (2) <b>Prototyping</b>: membangun purwarupa awal yang dievaluasi pengguna secara berulang untuk mempertajam kebutuhan yang belum jelas. (3) <b>Spiral</b>: menggabungkan iterasi prototyping dengan analisis risiko formal pada setiap putaran spiral; ideal untuk proyek besar dan berisiko tinggi (alternatif: <b>Incremental</b> atau <b>Agile/Scrum</b>).</p></details>
+
+<details><summary>Soal 3 · Mengapa Keilmuan Software Engineering Diperlukan? (UAS 2012/2013)</summary>
+<p><b>Pembahasan:</b> Perangkat lunak skala nyata (perbankan, penerbangan, layanan publik) terlalu rumit untuk dibangun secara <i>ad-hoc</i> (sekadar <i>coding</i>). Tanpa SE, proyek mudah mengalami <i>software crisis</i>: pembengkakan biaya, keterlambatan jadwal, cacat kritis, dan kode kusut yang tak dapat dipelihara. Keilmuan SE menyediakan proses terstruktur, pemodelan abstrak, manajemen risiko/konfigurasi, serta penjaminan mutu agar sistem dapat dibangun oleh tim besar dan dirawat jangka panjang.</p></details>
+
+<details><summary>Soal 4 · Analisis Temuan Matriks Keterlacakan &amp; Kebutuhan NF (Slide IF2150)</summary>
+<p><b>Soal:</b> Diberikan kalimat: <i>“Sistem harus menyimpan FRS dengan cepat memakai PostgreSQL.”</i> Sebutkan dua cacat pada kalimat tersebut lalu perbaiki.</p>
+<p><b>Pembahasan:</b> Cacat 1: menyebut <b>“PostgreSQL”</b> (keputusan rancangan/batasan teknologi dicampur ke kalimat kinerja). Cacat 2: kata <b>“cepat”</b> tidak terukur (tidak ada beban, ukuran, maupun ambang). <b>Perbaikan (6 slot):</b> <i>“Ketika mahasiswa menekan SIMPAN pada usulan FRS, dalam kondisi 200 pengguna serentak dan 5.000 usulan tersimpan, sistem harus menyimpan usulan dan menampilkan konfirmasi dalam waktu ≤ 2 detik pada persentil ke-95 (diukur melalui uji beban).”</i></p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script>
+</body></html>

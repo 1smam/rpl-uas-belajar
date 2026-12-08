@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCM, Git, Manajemen Proyek, Web &amp; CBSE · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="scm">
+<article>
+<div class="eyebrow">Bab 6 · Manajemen Konfigurasi, Proyek, Web &amp; Komponen</div>
+<h1>SCM, Git Workflow, Manajemen Proyek, Web Engineering &amp; CBSE</h1>
+<p class="lead">Empat aktivitas SCM dan alur kerja Git (UAS 2025/2026), lingkup manajemen proyek (4P, Brooks’ Law, CMM), karakteristik &amp; 4 model analisis Web Engineering, serta Component-Based Software Engineering (CBSE).</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#scm">Software Configuration Management (SCM): 4 Aktivitas &amp; Fitur Kakas</a></li>
+<li><a href="#git">Git Workflow: Clone, Pull, Merge, Commit, Push (UAS 2025/2026)</a></li>
+<li><a href="#pm">Manajemen Proyek: 4P, Brooks’ Law &amp; CMM</a></li>
+<li><a href="#web">Web Engineering: Karakteristik &amp; 4 Model Analisis</a></li>
+<li><a href="#cbse">CBSE: Qualification, Adaptation &amp; Composition</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+<b>SCM</b> mengendalikan perubahan artefak perangkat lunak melalui 4 aktivitas: <b>Identification</b>, <b>Version &amp; Change Control</b>, <b>Auditing</b>, dan <b>Status Reporting</b>. Pada <b>Git</b>, <code>commit</code> hanya menyimpan di repo lokal, <code>push</code> mengirim ke remote, <code>pull</code> mengunduh+menggabung, dan <code>merge</code> menyatukan dua cabang. Dalam <b>manajemen proyek</b>, ingat <b>Brooks’ Law</b> (menambah orang pada proyek terlambat membuatnya makin terlambat). Untuk <b>Web Engineering</b>, hafalkan 4 model analisis (Content, Interaction, Functional, Configuration), dan untuk <b>CBSE</b> pahami Qualification–Adaptation–Composition.</div>
+
+<h2 id="scm">1. Software Configuration Management (SCM): 4 Aktivitas &amp; Fitur Kakas</h2>
+<p>Perubahan pasti terjadi sepanjang proyek (kebutuhan berubah, bug ditemukan, fitur ditambah). <b>SCM</b> adalah aktivitas payung untuk mengidentifikasi artefak konfigurasi (<b>SCI</b> — kode, SKPL, DPPL, kasus uji, skrip build), menetapkan <b>baseline</b>, dan mengendalikan setiap perubahan secara tertelusur. <b>Empat aktivitas utama SCM</b> (UAS 2025/2026 Bagian I #1):</p>
+<table>
+<tr><th>Aktivitas Utama SCM</th><th>Peran &amp; Contoh Praktis dalam Pengembangan</th></tr>
+<tr><td><b>1. Configuration Identification</b></td><td>Menentukan artefak apa saja yang dikelola sebagai <b>SCI</b> (<i>Software Configuration Item</i>), memberi skema penamaan/versi unik, dan menetapkan <b>baseline</b> (mis. tag rilis <code>v1.0</code>, struktur repo &amp; SKPL baseline).</td></tr>
+<tr><td><b>2. Change &amp; Version Control</b></td><td>Mengelola permintaan perubahan (evaluasi dampak, persetujuan via <i>Change Control Board</i> / Pull Request), menyimpan riwayat versi, percabangan (<i>branching</i>), dan penggabungan (<i>merging</i>) agar perubahan paralel tidak saling menimpa.</td></tr>
+<tr><td><b>3. Configuration Auditing</b></td><td>Memeriksa (audit fisik &amp; fungsional) apakah perubahan telah diimplementasikan sesuai spesifikasi, lolos code review &amp; pengujian CI, serta dokumen/kode pada baseline lengkap dan konsisten.</td></tr>
+<tr><td><b>4. Configuration Status Accounting / Reporting</b></td><td>Mencatat dan melaporkan status setiap SCI dan permintaan perubahan: <i>apa</i> yang berubah, <i>siapa</i> pelakunya, <i>kapan</i>, dan <i>mengapa</i> (mis. commit log, release notes, issue tracker).</td></tr>
+</table>
+<p><b>Fitur wajib kakas SCM</b> (UAS 2006/2007): repositori terpusat/terdistribusi, <i>versioning &amp; history tracking</i>, mekanisme <i>check-out/check-in</i> atau <i>branching &amp; merging</i> (termasuk deteksi konflik), pelacakan perubahan/issue, <i>access control</i>, serta dukungan <i>build/release tagging</i>.</p>
+
+<h2 id="git">2. Git Workflow: Clone, Pull, Merge, Commit, Push (UAS 2025/2026)</h2>
+<p>Git adalah kakas <i>Distributed Version Control System (DVCS)</i> dengan empat ruang kerja utama: <b>Working Directory</b> → <b>Staging Area (Index)</b> → <b>Local Repository</b> → <b>Remote Repository</b>.</p>
+<table>
+<tr><th>Istilah Git</th><th>Penjelasan Singkat &amp; Tepat (Siap Tulis UAS)</th></tr>
+<tr><td><code>clone</code></td><td>Menyalin seluruh repositori remote (termasuk seluruh riwayat commit dan cabang) ke komputer lokal untuk pertama kali.</td></tr>
+<tr><td><code>commit</code></td><td>Merekam snapshot perubahan yang sudah di-<i>stage</i> (<code>git add</code>) ke dalam <b>repositori lokal</b> beserta pesan perubahan dan ID unik (hash). Belum terkirim ke server!</td></tr>
+<tr><td><code>push</code></td><td>Mengirim (mengunggah) commit-commit baru dari repositori lokal pada cabang tertentu ke repositori remote (mis. GitHub/GitLab).</td></tr>
+<tr><td><code>pull</code></td><td>Mengambil (<code>fetch</code>) pembaruan terbaru dari repositori remote lalu langsung menggabungkannya (<code>merge</code>) ke cabang lokal yang sedang aktif.</td></tr>
+<tr><td><code>merge</code></td><td>Menggabungkan riwayat perubahan dari satu cabang (mis. <code>fitur-forum</code>) ke cabang target (mis. <code>main</code>), dengan penyelesaian konflik bila baris yang sama diubah.</td></tr>
+</table>
+
+<div class="tool" data-tool="gitsim"></div>
+
+<h2 id="pm">3. Manajemen Proyek: 4P, Brooks’ Law &amp; CMM</h2>
+<p><b>Lingkup manajemen proyek perangkat lunak</b> (UAS 2006/2007) merangkum <b>4P (Pressman)</b> agar proyek selesai tepat waktu, sesuai anggaran, dan bermutu:</p>
+<ul>
+<li><b>People</b> — pengorganisasian tim, peran, komunikasi, dan kepemimpinan.</li>
+<li><b>Product</b> — penetapan lingkup (<i>scope</i>), dekomposisi masalah, dan tujuan produk.</li>
+<li><b>Process</b> — pemilihan kerangka proses (Waterfall, Scrum, dll.) dan penyesuaiannya.</li>
+<li><b>Project</b> — perencanaan jadwal (WBS, Gantt, CPM), estimasi upaya/biaya, pemantauan progres, dan manajemen risiko.</li>
+</ul>
+<p><b>Brooks’ Law (The Mythical Man-Month)</b> (UAS 2011/2012 #5): <i>“Adding manpower to a late software project makes it later.”</i> Alasannya: (1) anggota baru butuh waktu adaptasi yang menyita waktu anggota lama, (2) jalur komunikasi tumbuh kuadratik <code>n(n−1)/2</code>, dan (3) banyak pekerjaan perangkat lunak bersifat sekuensial sehingga tidak bisa dibagi linier.</p>
+<p><b>CMM / CMMI (Capability Maturity Model)</b> mengukur kematangan proses organisasi dalam 5 tingkat: <b>1. Initial</b> (ad-hoc) → <b>2. Repeatable/Managed</b> (manajemen proyek dasar) → <b>3. Defined</b> (proses standar organisasi) → <b>4. Quantitatively Managed</b> (terukur statistik) → <b>5. Optimizing</b> (perbaikan berkelanjutan).</p>
+
+<h2 id="web">4. Web Engineering: Karakteristik &amp; 4 Model Analisis</h2>
+<p>Menurut Pressman (UAS 2006/2007 &amp; 2007/2008), <b>Web Engineering</b> berbeda dari rekayasa perangkat lunak konvensional karena sifat khas <b>WebApp</b>:</p>
+<ul>
+<li><b>Network-intensive &amp; Concurrency</b> — diakses serentak oleh pengguna tak terduga dari berbagai perangkat/jaringan.</li>
+<li><b>Immediacy &amp; Continuous Evolution</b> — waktu rilis sangat singkat dan konten/fitur berevolusi terus-menerus (bukan rilis tahunan).</li>
+<li><b>Content-driven &amp; Aesthetics</b> — penyajian informasi hipermedia dan estetika antarmuka menjadi faktor keberhasilan utama.</li>
+<li><b>Security &amp; Availability</b> — terbuka ke internet 24/7 sehingga rentan serangan dan menuntut perlindungan data ketat.</li>
+</ul>
+<table>
+<tr><th>4 Model Analisis Web Engineering (UAS 2007/2008)</th><th>Fokus yang Dimodelkan</th></tr>
+<tr><td><b>1. Content Model</b></td><td>Objek konten yang disajikan WebApp (teks, gambar, audio, video, data) beserta struktur dan relasi antarkonten (mirip ERD/Class konten).</td></tr>
+<tr><td><b>2. Interaction Model</b></td><td>Cara pengguna berinteraksi dengan WebApp: use case, skenario, navigasi, sequence, dan state antarmuka.</td></tr>
+<tr><td><b>3. Functional Model</b></td><td>Operasi pemrosesan nyata yang dijalankan (kalkulasi, transaksi, pemrosesan formulir sisi server/klien — Activity diagram).</td></tr>
+<tr><td><b>4. Configuration Model</b></td><td>Lingkungan dan infrastruktur tempat WebApp beroperasi (server web, DB, browser klien, jaringan, aturan keamanan — Deployment diagram).</td></tr>
+</table>
+
+<h2 id="cbse">5. CBSE: Qualification, Adaptation &amp; Composition</h2>
+<p><b>Component-Based Software Engineering (CBSE)</b> membangun perangkat lunak dengan merangkai komponen siap pakai yang dapat digunakan ulang (<i>reusable components</i> / COTS) alih-alih membangun semua dari nol. Tiga aktivitas rekayasa komponen utamanya (UAS 2006/2007):</p>
+<ol>
+<li><b>Component Qualification</b> — mengevaluasi komponen kandidat agar dipastikan memenuhi kebutuhan fungsional, atribut mutu (kinerja/keamanan), dan kompatibilitas antarmuka/lingkungan dengan sistem target.</li>
+<li><b>Component Adaptation</b> — menyesuaikan komponen lolos kualifikasi agar cocok dengan arsitektur aplikasi: <i>white-box</i> (ubah kode internal), <i>grey-box</i> (pakai ekstensi/konfigurasi resmi), atau <i>black-box wrapping</i> (membungkus antarmuka dengan adaptor tanpa menyentuh isi).</li>
+<li><b>Component Composition</b> — merangkai dan mengintegrasikan komponen-komponen yang telah diadaptasi ke dalam arsitektur sistem melalui infrastruktur penghubung (antarmuka, middleware, broker) lalu menguji integrasinya.</li>
+</ol>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li><b>UAS 2025/2026 Bagian I #1–#3</b> menanyakan 4 aktivitas SCM, cara kelompok Anda menerapkan SCM pada tugas besar, serta definisi 5 perintah Git (<code>clone, pull, merge, commit, push</code>).</li>
+<li>Untuk pertanyaan penerapan SCM di kelompok (Soal #2 UAS 2025/2026), jawab terstruktur mengikuti 4 aktivitas SCM: struktur repo &amp; branch <code>main/dev/fitur-*</code> (Identification), Pull Request + code review sebelum merge (Change Control), automated test/CI &amp; review dosen/ketua (Auditing), serta issue board + commit message konvensional + tag rilis (Status Reporting).</li>
+</ul></div>
+
+<h2 id="soal">6. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Penerapan SCM dalam Tugas Pengembangan Kelompok (UAS 2025/2026 #2)</summary>
+<p><b>Pembahasan (template jawaban nilai penuh):</b> Kelompok kami menerapkan SCM menggunakan Git &amp; GitHub melalui empat pilar: (1) <b>Identification</b>: seluruh artefak (kode, SKPL, DPPL, skrip uji) disimpan dalam satu repositori dengan penamaan branch terstruktur (<code>main</code> untuk baseline stabil, <code>fitur-&lt;nama&gt;</code> untuk pengembangan) dan penandaan rilis (<code>v1.0</code>). (2) <b>Version &amp; Change Control</b>: setiap perubahan dikerjakan di branch terpisah, di-commit dengan pesan bermakna, lalu diajukan lewat Pull Request yang wajib disetujui minimal satu anggota lain sebelum <i>merge</i>. (3) <b>Auditing</b>: setiap PR diperiksa kesesuaiannya dengan spesifikasi/linting dan dijalankan uji otomatis agar tidak merusak baseline. (4) <b>Status Reporting</b>: kemajuan fitur, bug, dan penanggung jawab dilacak di GitHub Issues / kanban board serta riwayat commit.</p></details>
+
+<details><summary>Soal 2 · Perbedaan Web Engineering vs Software Engineering Umum (UAS 2006/2007)</summary>
+<p><b>Pembahasan:</b> Web Engineering adalah penerapan prinsip SE yang disesuaikan untuk karakteristik khusus WebApp: akses jaringan intensif dengan pengguna serentak tak terprediksi, siklus rilis sangat cepat (<i>immediacy</i>) dan evolusi konten berkelanjutan, peran dominan konten hipermedia dan estetika antarmuka (melibatkan desainer grafis/penulis konten selain engineer), serta eksposur keamanan publik yang konstan.</p></details>
+
+<details><summary>Soal 3 · Fitur Kakas SCM &amp; Lingkup Manajemen Proyek (UAS 2006/2007)</summary>
+<p><b>Pembahasan:</b> Kakas SCM wajib menyediakan: penyimpanan versi &amp; riwayat (<i>versioning</i>), manajemen cabang &amp; penggabungan (<i>branch/merge</i>), penandaan baseline/rilis (<i>tagging</i>), kontrol akses &amp; jejak audit, serta integrasi pelacakan isu/build. Sementara lingkup manajemen proyek meliputi 4P (People, Product, Process, Project): estimasi lingkup/biaya/jadwal, pembagian tugas, pengendalian risiko, penjaminan mutu, dan pemantauan realisasi terhadap rencana.</p></details>
+
+<details><summary>Soal 4 · Component Qualification, Adaptation &amp; Composition (UAS 2006/2007)</summary>
+<p><b>Pembahasan:</b> <b>Qualification</b> memastikan komponen kandidat layak secara fungsional, mutu, dan antarmuka sebelum dipilih. <b>Adaptation</b> menjembatani ketidaksesuaian arsitektur/antarmuka (mis. lewat <i>black-box wrapper/adapter</i> atau konfigurasi <i>grey-box</i>). <b>Composition</b> mengintegrasikan komponen-komponen tersebut menggunakan infrastruktur standar (API/middleware) hingga membentuk sistem utuh yang dapat diuji.</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script><script src="../assets/tools.js"></script>
+</body></html>

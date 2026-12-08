@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengujian, SQA &amp; SPLE · RPL UAS Belajar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../" data-page="testing">
+<article>
+<div class="eyebrow">Bab 5 · Pengujian, Penjaminan Mutu &amp; Lini Produk</div>
+<h1>Pengujian Perangkat Lunak (V&amp;V, Black-Box/White-Box), SQA &amp; SPLE</h1>
+<p class="lead">Perbedaan Verifikasi vs Validasi, strategi pengujian tradisional &amp; OO, teknik Black-Box (EP &amp; BVA) dan White-Box (Basis Path / Cyclomatic Complexity), SQA, serta pengujian Domain vs Application Engineering pada SPLE (UAS 2025/2026).</p>
+
+<div class="toc"><b>Isi bab</b><ol>
+<li><a href="#vv">Verifikasi vs Validasi &amp; Error–Fault–Failure</a></li>
+<li><a href="#strategi">Strategi Pengujian Tradisional &amp; OO</a></li>
+<li><a href="#blackbox">Black-Box Testing: EP, BVA &amp; Tabel Kasus Uji</a></li>
+<li><a href="#whitebox">White-Box Testing &amp; Cyclomatic Complexity</a></li>
+<li><a href="#sqa">Software Quality Assurance (SQA) &amp; Refactoring</a></li>
+<li><a href="#sple">SPLE: Pengujian Domain vs Application Engineering (UAS 2025/2026)</a></li>
+<li><a href="#soal">Latihan + pembahasan (Bundel UAS)</a></li>
+</ol></div>
+
+<div class="box key"><span class="t">Inti satu menit</span>
+Pengujian bertujuan <b>menemukan cacat (defect)</b>, bukan membuktikan perangkat lunak 100% bebas bug. Bedakan <b>Verifikasi</b> (sesuai spesifikasi?) vs <b>Validasi</b> (sesuai kebutuhan pengguna?). Gabungkan <b>Black-Box</b> (EP &amp; BVA dari sudut pandang spesifikasi) dengan <b>White-Box</b> (Basis Path dengan <code>V(G) = E − N + 2 = P + 1</code>). Di <b>SPLE</b>, <b>Domain Engineering</b> menguji aset inti &amp; variabilitas, sedangkan <b>Application Engineering</b> menguji produk turunan hasil konfigurasi.</div>
+
+<h2 id="vv">1. Verifikasi vs Validasi &amp; Error–Fault–Failure</h2>
+<table>
+<tr><th>Konsep</th><th>Definisi (Boehm / IEEE)</th><th>Contoh Aktivitas</th></tr>
+<tr><td><b>Verifikasi</b></td><td><i>“Are we building the product right?”</i> — memeriksa apakah artefak tiap tahap cocok dengan spesifikasi tahap sebelumnya</td><td>Inspeksi SKPL/DPPL, code review, unit testing, cek konsistensi diagram</td></tr>
+<tr><td><b>Validasi</b></td><td><i>“Are we building the right product?”</i> — memeriksa apakah produk akhir benar-benar memenuhi kebutuhan pemangku kepentingan</td><td>Acceptance testing (Alpha/Beta), UAT berdasarkan kriteria penerimaan</td></tr>
+</table>
+<p><b>Rantai cacat (Firesmith / Slide IF2150):</b> <b>Kekeliruan (Error)</b> = tindakan manusia (mis. salah tulis <code>&lt;</code> jadi <code>&lt;=</code>) → menghasilkan <b>Cacat (Fault / Defect)</b> di dalam kode/rancangan → bila dieksekusi dan tidak ditangani, memicu <b>Kegagalan (Failure)</b> pada perilaku sistem saat berjalan.</p>
+
+<h2 id="strategi">2. Strategi Pengujian Tradisional &amp; OO</h2>
+<p>Pada metodologi tradisional (UAS 2006/2007), pengujian bergerak spiral dari komponen terkecil ke sistem utuh:</p>
+<ol>
+<li><b>Unit Testing</b> — menguji tiap modul/fungsi secara terisolasi (sering memakai <i>driver</i> dan <i>stub</i>), dominan <i>white-box</i>.</li>
+<li><b>Integration Testing</b> — menguji antarmuka antarmodul yang digabungkan: <i>Big Bang</i> (berisiko), <i>Top-Down</i> (butuh stub), <i>Bottom-Up</i> (butuh driver), atau <i>Sandwich</i>. Setiap perubahan diikuti <b>Regression Testing</b> agar fitur lama tidak rusak.</li>
+<li><b>Validation Testing</b> — menguji perangkat lunak terintegrasi terhadap kebutuhan SKPL (<i>black-box</i>), meliputi <b>Alpha test</b> (di lingkungan pengembang) dan <b>Beta test</b> (di lingkungan pengguna akhir).</li>
+<li><b>System Testing</b> — menguji sistem secara menyeluruh bersama perangkat keras/jaringan/pengguna: <i>Recovery testing</i>, <i>Security testing</i>, <i>Stress/Load testing</i>, dan <i>Performance testing</i>.</li>
+</ol>
+<p>Pada perangkat lunak <b>Berorientasi Objek (OO)</b>, unit terkecil bukan lagi fungsi bebas melainkan <b>kelas</b> (karena atribut dan method terenkapsulasi), integrasi menggunakan pendekatan <i>thread-based</i> (satu use case/event) dan <i>use-based</i> (kelas independen dulu), lalu validasi diturunkan langsung dari skenario Use Case &amp; kriteria penerimaan.</p>
+
+<h2 id="blackbox">3. Black-Box Testing: EP, BVA &amp; Tabel Kasus Uji</h2>
+<p><b>Black-Box Testing</b> (pengujian fungsional) memperlakukan sistem sebagai kotak hitam: kasus uji diturunkan dari spesifikasi/skenario tanpa melihat kode sumber. Kelebihannya efektif mendeteksi fungsi yang hilang/keliru, salah antarmuka, kesalahan struktur data eksternal, serta pelanggaran batas masukan. Dua teknik paling penting:</p>
+<ul>
+<li><b>Equivalence Partitioning (EP)</b> — membagi domain masukan menjadi beberapa kelas ekuivalensi (<i>valid</i> dan <i>invalid</i>); cukup pilih satu wakil dari tiap kelas agar jumlah kasus uji efisien.</li>
+<li><b>Boundary Value Analysis (BVA)</b> — melengkapi EP dengan menguji nilai tepat pada tepi batas dan satu langkah di sekitarnya (<code>min−1, min, min+1, nominal, max−1, max, max+1</code>), karena kesalahan <i>off-by-one</i> paling sering bersembunyi di batas.</li>
+</ul>
+<div class="tool" data-tool="bva"></div>
+
+<h2 id="whitebox">4. White-Box Testing &amp; Cyclomatic Complexity</h2>
+<p><b>White-Box Testing</b> (pengujian struktural) memeriksa langsung logika internal kode sumber (<i>statement coverage</i>, <i>branch/decision coverage</i>, <i>loop testing</i>, dan <b>Basis Path Testing</b>). Kelebihannya mampu menemukan jalur logika salah, cabang tak terjangkau (<i>dead code</i>), dan bug kondisi/loop yang terlewat oleh black-box.</p>
+<div class="formula">Cyclomatic Complexity (McCabe):
+  V(G) = E − N + 2      (E = jumlah edge, N = jumlah node pada Flow Graph)
+  V(G) = P + 1          (P = jumlah predicate node / cabang biner; pecah AND/OR!)
+  V(G) = R              (R = jumlah region tertutup + 1 region luar)
+  → V(G) menyatakan batas atas jumlah jalur independen minimal yang harus diuji.</div>
+<div class="tool" data-tool="cyclomatic"></div>
+
+<h2 id="sqa">5. Software Quality Assurance (SQA) &amp; Refactoring</h2>
+<p><b>Software Quality Assurance (SQA)</b> (UAS 2006/2007) adalah aktivitas payung terencana dan sistematis untuk menjamin bahwa <b>proses</b> dan <b>produk</b> perangkat lunak memenuhi standar mutu yang ditetapkan. Fokus SQA adalah <b>pencegahan cacat sejak awal</b> melalui: penerapan standar/prosedur, <b>Formal Technical Review (FTR)</b> / inspeksi dokumen &amp; kode, audit kesesuaian, pengumpulan metrik mutu, serta manajemen perubahan. Dalam pemeliharaan kode, <b>Refactoring</b> (UAS 2011/2012 #8) dilakukan untuk merapikan struktur internal kode yang kusut <i>tanpa mengubah perilaku eksternalnya</i>, selalu dijaga dengan uji regresi.</p>
+
+<h2 id="sple">6. SPLE: Pengujian Domain vs Application Engineering (UAS 2025/2026)</h2>
+<p><b>Software Product Line Engineering (SPLE)</b> membangun keluarga produk perangkat lunak yang berbagi fitur umum (<i>commonality</i>) sekaligus memiliki variasi terkendali (<i>variability</i>) melalui dua proses besar — keduanya memiliki tahap pengujian yang berbeda (<b>keluar di UAS 2025/2026!</b>):</p>
+<table>
+<tr><th>Dimensi Pengujian</th><th>Domain Engineering (Rekayasa Domain)</th><th>Application Engineering (Rekayasa Aplikasi)</th></tr>
+<tr><td><b>Objek yang diuji</b></td><td><b>Core Assets</b> (komponen inti yang dapat dipakai ulang), arsitektur referensi, dan <b>variation points</b></td><td><b>Produk aplikasi spesifik</b> yang diturunkan dari konfigurasi pilihan pelanggan + fitur kustom baru</td></tr>
+<tr><td><b>Tujuan utama</b></td><td>Memastikan aset inti bermutu tinggi, memenuhi kebutuhan lintas-produk, dan bebas cacat sebelum dipakai ulang banyak aplikasi</td><td>Memvalidasi bahwa kombinasi fitur terpilih bekerja harmonis, integrasi komponen utuh, dan memenuhi kebutuhan unik klien</td></tr>
+<tr><td><b>Artefak uji</b></td><td>Menghasilkan <b>reusable test artifacts</b> (template kasus uji berparameter / variabilitas) untuk dipakai ulang</td><td>Menginstansiasi/memilih kasus uji dari artefak domain, lalu menambah kasus uji khusus untuk fitur spesifik aplikasi</td></tr>
+<tr><td><b>Tantangan khas</b></td><td>Kombinasi varian sangat banyak (<i>combinatorial explosion</i>) — sering mustahil menguji semua kombinasi sekaligus</td><td>Menguji interaksi tak terduga (<i>feature interaction</i>) pada konfigurasi konkret dan menghindari pengujian ulang berlebihan</td></tr>
+</table>
+
+<div class="box exam"><span class="t">Sering keluar UAS</span>
+<ul>
+<li><b>UAS 2025/2026 Bagian I #4</b>: jelaskan perbedaan pengujian pada <b>Domain Engineering</b> vs <b>Application Engineering</b> dalam SPLE — kuasai keempat baris tabel di atas!</li>
+<li><b>UAS 2025/2026 Bagian II #4</b>: membuat <b>rancangan kasus uji</b> dari potongan Use Case Diagram. Selalu sajikan dalam tabel rapi: <code>ID | Use Case / Skenario | Kondisi Awal | Masukan (Input) | Hasil Diharapkan</code>, mencakup jalur normal + eksepsi/BVA!</li>
+</ul></div>
+
+<h2 id="soal">7. Latihan + pembahasan (Bundel UAS)</h2>
+
+<details><summary>Soal 1 · Software Testing Strategy Tradisional (UAS 2006/2007)</summary>
+<p><b>Pembahasan:</b> Strategi pengujian tradisional dilakukan bertahap dari dalam ke luar: (1) <b>Unit testing</b> memeriksa modul individu (white-box) menggunakan stub/driver; (2) <b>Integration testing</b> memverifikasi antarmuka antarmodul (top-down/bottom-up/sandwich + regression test); (3) <b>Validation testing</b> menguji kesesuaian terhadap kebutuhan fungsional/non-fungsional di SKPL (black-box, alpha/beta); (4) <b>System testing</b> memvalidasi perangkat lunak dalam lingkungan sistem lengkap (kinerja, stres, keamanan, pemulihan).</p></details>
+
+<details><summary>Soal 2 · Verifikasi vs Validasi &amp; Kelebihan Black-Box vs White-Box (UAS 2007/2008)</summary>
+<p><b>Pembahasan:</b> (a) <b>Verifikasi</b> memastikan produk dibangun sesuai spesifikasi tiap fase (<i>building the product right</i>); <b>Validasi</b> memastikan produk akhir sesuai kebutuhan nyata pengguna (<i>building the right product</i>). (b) <b>Black-box</b> unggul karena independen dari kode, mewakili sudut pandang pengguna, dan efektif menangkap fungsi hilang atau salah antarmuka; <b>White-box</b> unggul karena memeriksa logika internal secara teliti (cabang, kondisi, loop, <i>dead code</i>). Keduanya saling melengkapi.</p></details>
+
+<details><summary>Soal 3 · Tujuan Utama SQA (UAS 2006/2007)</summary>
+<p><b>Pembahasan:</b> Tujuan utama SQA adalah memberikan keyakinan objektif bagi manajemen dan pemangku kepentingan bahwa perangkat lunak dibangun mengikuti proses standar sehingga memenuhi kebutuhan fungsional, atribut mutu, jadwal, dan anggaran — dengan menekankan pencegahan cacat sejak fase awal (review, audit, metrik), bukan sekadar perbaikan reaktif saat pengujian akhir.</p></details>
+
+<details><summary>Soal 4 · Pengujian Domain vs Application Engineering pada SPLE (UAS 2025/2026)</summary>
+<p><b>Pembahasan:</b> Pada <b>Domain Engineering</b>, pengujian berfokus pada verifikasi <i>core assets</i> yang dapat digunakan ulang (komponen umum &amp; titik variabilitas) serta penyusunan artefak kasus uji generik yang dapat diinstansiasi kembali. Pada <b>Application Engineering</b>, pengujian berfokus pada validasi produk aplikasi konkret hasil konfigurasi: mengikat kasus uji dari domain ke varian terpilih, menguji interaksi antarfitur pada konfigurasi tersebut, serta menguji fitur kustom/spesifik pelanggan sebelum rilis.</p></details>
+
+</article>
+<script src="../assets/algos.js"></script><script src="../assets/app.js"></script><script src="../assets/tools.js"></script>
+</body></html>
